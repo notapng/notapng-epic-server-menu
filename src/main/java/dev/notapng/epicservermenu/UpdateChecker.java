@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 
 public final class UpdateChecker implements Runnable {
 
-    private static final String RELEASES_URL = "https://github.com/notapng/All-in-one-Plugin/releases/";
+    private static final String RELEASES_URL = "https://github.com/notapng/notapng-epic-server-menu/releases/";
     public static final String DEFAULT_LATEST_RELEASE = RELEASES_URL + "latest";
     public static final String DEFAULT_AVAILABLE_MESSAGE =
             "Eine neuere Version ist verfügbar: %latest% (installiert: %current%).";
