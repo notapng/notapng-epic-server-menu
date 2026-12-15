@@ -70,17 +70,17 @@ class UpdateCheckerTest {
 
     @Test
     void reportsNewReleaseWithDownloadLink() {
-        respond(302, "https://github.com/notapng/All-in-one-Plugin/releases/tag/v1.0.4");
+        respond(302, "https://github.com/notapng/notapng-epic-server-menu/releases/tag/v1.0.4");
         check();
 
         assertEquals(2, messages.size());
-        assertEquals("Downloade hier die neuste: https://github.com/notapng/All-in-one-Plugin/releases/latest",
+        assertEquals("Downloade hier die neuste: https://github.com/notapng/notapng-epic-server-menu/releases/latest",
                 messages.get(1).getMessage());
     }
 
     @Test
     void usesConfiguredMessagesForNewRelease() {
-        respond(302, "https://github.com/notapng/All-in-one-Plugin/releases/tag/v1.0.4");
+        respond(302, "https://github.com/notapng/notapng-epic-server-menu/releases/tag/v1.0.4");
         URI uri = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/latest");
         new UpdateChecker("1.0.3", logger, uri,
                 "Update %latest%; installed %current%", "Get it here: %url%",
@@ -88,13 +88,13 @@ class UpdateCheckerTest {
 
         assertEquals("latest=v1.0.4", messages.get(0).getMessage());
         assertEquals("Update v1.0.4; installed 1.0.3", messages.get(1).getMessage());
-        assertEquals("Get it here: https://github.com/notapng/All-in-one-Plugin/releases/latest",
+        assertEquals("Get it here: https://github.com/notapng/notapng-epic-server-menu/releases/latest",
                 messages.get(2).getMessage());
     }
 
     @Test
     void doesNotAnnounceAnOlderRelease() {
-        respond(302, "https://github.com/notapng/All-in-one-Plugin/releases/tag/v1.0.2");
+        respond(302, "https://github.com/notapng/notapng-epic-server-menu/releases/tag/v1.0.2");
         check();
 
         assertTrue(messages.isEmpty());
