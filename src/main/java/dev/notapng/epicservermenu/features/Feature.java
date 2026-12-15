@@ -10,6 +10,8 @@ public enum Feature {
             "Creeper-Explosionen zerstören keine Blöcke; Schaden ist separat einstellbar."),
     NO_ENDERMAN_GRIEF("no-enderman-grief", "NoEndermanGrief", Material.ENDERMAN_SPAWN_EGG,
             "Endermen können keine Blöcke mehr aufnehmen."),
+    KEEP_INVENTORY("keep-inventory", "KeepInventory", Material.TOTEM_OF_UNDYING,
+            "Spieler behalten nach dem Tod ihr Inventar und ihre Erfahrung.", true, false),
     FIRST_JOIN_RECIPES("first-join-recipes", "Alle Rezepte beim ersten Beitritt", Material.KNOWLEDGE_BOOK,
             "Gibt neuen Spielern beim ersten Beitritt alle Rezepte.", false, false);
 

@@ -28,6 +28,7 @@ import dev.notapng.epicservermenu.listeners.CreeperExplosionListener;
 import dev.notapng.epicservermenu.listeners.EndermanGriefListener;
 import dev.notapng.epicservermenu.listeners.PlayerChatListener;
 import dev.notapng.epicservermenu.listeners.PlayerJoinListener;
+import dev.notapng.epicservermenu.listeners.WorldGameRuleListener;
 
 public class NotapngEpicServerMenuPlugin extends JavaPlugin {
 
@@ -73,6 +74,8 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(chestPunchListener, this);
         Bukkit.getPluginManager().registerEvents(new CreeperExplosionListener(features), this);
         Bukkit.getPluginManager().registerEvents(new EndermanGriefListener(features), this);
+        Bukkit.getPluginManager().registerEvents(new WorldGameRuleListener(features), this);
+        features.applyConfiguredGameRules();
         tpsDisplayManager.restoreOnlinePlayers();
 
         boolean updateCheckEnabled;

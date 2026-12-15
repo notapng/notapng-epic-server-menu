@@ -1,6 +1,7 @@
 package dev.notapng.epicservermenu;
 
 import dev.notapng.epicservermenu.features.Feature;
+import dev.notapng.epicservermenu.features.FeatureManager;
 import dev.notapng.epicservermenu.features.PlayerMenu;
 import dev.notapng.epicservermenu.features.SigmaMenu;
 import dev.notapng.epicservermenu.commands.SigmaCommand;
@@ -13,6 +14,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.ExplosionResult;
+import org.bukkit.GameRules;
 import org.bukkit.WorldCreator;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -29,6 +31,7 @@ import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.world.WorldLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
@@ -319,6 +322,7 @@ class NotapngEpicServerMenuPluginTest {
         admin.setOp(true);
         assertTrue(plugin.getConfig().getBoolean("features.no-creeper-grief"));
         assertTrue(plugin.getConfig().getBoolean("features.no-enderman-grief"));
+        assertFalse(plugin.getConfig().getBoolean("features.keep-inventory"));
         assertFalse(plugin.getConfig().getBoolean("features.first-join-recipes"));
         assertNull(plugin.getCommand("sigma").getPermission());
         assertEquals(PermissionDefault.OP, server.getPluginManager().getPermission(SigmaCommand.PERMISSION).getDefault());
@@ -329,6 +333,8 @@ class NotapngEpicServerMenuPluginTest {
         assertEquals(Material.CREEPER_HEAD, view.getTopInventory().getItem(Feature.NO_CREEPER_GRIEF.ordinal()).getType());
         assertEquals(Material.ENDERMAN_SPAWN_EGG,
                 view.getTopInventory().getItem(Feature.NO_ENDERMAN_GRIEF.ordinal()).getType());
+        assertEquals(Material.TOTEM_OF_UNDYING,
+                view.getTopInventory().getItem(Feature.KEEP_INVENTORY.ordinal()).getType());
         assertEquals(Material.KNOWLEDGE_BOOK,
                 view.getTopInventory().getItem(Feature.FIRST_JOIN_RECIPES.ordinal()).getType());
 
@@ -364,6 +370,63 @@ class NotapngEpicServerMenuPluginTest {
         assertTrue(plugin.getConfig().getBoolean("features.first-join-recipes"));
         clickInventorySlot(view, Feature.FIRST_JOIN_RECIPES.ordinal());
         assertFalse(plugin.getConfig().getBoolean("features.first-join-recipes"));
+    }
+
+    @Test
+    void keepInventoryCanBeToggledFromTheCommandAndMenu() {
+        WorldMock firstWorld = server.addSimpleWorld("keep-inventory-first");
+        WorldMock secondWorld = server.addSimpleWorld("keep-inventory-second");
+        PlayerMock admin = server.addPlayer("Admin");
+        admin.setOp(true);
+
+        assertTrue(admin.performCommand(
+                "notapng-epic-server-menu:sigma keep-inventory on"));
+        assertTrue(plugin.getConfig().getBoolean("features.keep-inventory"));
+        assertTrue(firstWorld.getGameRuleValue(GameRules.KEEP_INVENTORY));
+        assertTrue(secondWorld.getGameRuleValue(GameRules.KEEP_INVENTORY));
+
+        assertTrue(admin.performCommand(
+                "notapng-epic-server-menu:sigma keep-inventory off"));
+        assertFalse(plugin.getConfig().getBoolean("features.keep-inventory"));
+        assertFalse(firstWorld.getGameRuleValue(GameRules.KEEP_INVENTORY));
+        assertFalse(secondWorld.getGameRuleValue(GameRules.KEEP_INVENTORY));
+
+        assertTrue(admin.performCommand("notapng-epic-server-menu:sigma"));
+        InventoryView view = admin.getOpenInventory();
+        clickInventorySlot(view, Feature.KEEP_INVENTORY.ordinal());
+        assertTrue(plugin.getConfig().getBoolean("features.keep-inventory"));
+        assertTrue(firstWorld.getGameRuleValue(GameRules.KEEP_INVENTORY));
+        assertTrue(secondWorld.getGameRuleValue(GameRules.KEEP_INVENTORY));
+    }
+
+    @Test
+    void keepInventoryIsAppliedToConfiguredAndNewWorlds() {
+        plugin.getConfig().set("features.keep-inventory", true);
+        WorldMock existingWorld = server.addSimpleWorld("keep-inventory-existing");
+        existingWorld.setGameRule(GameRules.KEEP_INVENTORY, false);
+
+        new FeatureManager(plugin).applyConfiguredGameRules();
+        assertTrue(existingWorld.getGameRuleValue(GameRules.KEEP_INVENTORY));
+
+        WorldMock loadedWorld = new WorldMock(new WorldCreator("keep-inventory-loaded"));
+        loadedWorld.setGameRule(GameRules.KEEP_INVENTORY, false);
+        server.addWorld(loadedWorld);
+        server.getPluginManager().callEvent(new WorldLoadEvent(loadedWorld));
+
+        assertTrue(loadedWorld.getGameRuleValue(GameRules.KEEP_INVENTORY));
+    }
+
+    @Test
+    void existingKeepInventoryStateIsPreservedUntilAnAdminConfiguresIt() {
+        plugin.getConfig().set("features.keep-inventory", null);
+        WorldMock world = server.addSimpleWorld("keep-inventory-upgrade");
+        world.setGameRule(GameRules.KEEP_INVENTORY, true);
+        FeatureManager features = new FeatureManager(plugin);
+
+        features.applyConfiguredGameRules();
+
+        assertTrue(features.isEnabled(Feature.KEEP_INVENTORY));
+        assertTrue(world.getGameRuleValue(GameRules.KEEP_INVENTORY));
     }
 
     @Test

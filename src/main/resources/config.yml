@@ -33,4 +33,5 @@ features:
   no-creeper-grief: true
   no-creeper-grief-damage: true
   no-enderman-grief: true
+  keep-inventory: false
   first-join-recipes: false
