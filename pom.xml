@@ -6,7 +6,7 @@
 
   <groupId>dev.notapng</groupId>
   <artifactId>notapng-epic-server-menu</artifactId>
-  <version>1.2.1</version>
+  <version>1.2.2</version>
   <packaging>jar</packaging>
 
   <name>notapng-epic-server-menu</name>
