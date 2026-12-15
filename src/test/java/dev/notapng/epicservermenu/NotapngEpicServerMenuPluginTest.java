@@ -103,7 +103,7 @@ class NotapngEpicServerMenuPluginTest {
         clearMessages(admin);
         Component expectedUpdateMessage = Component.text(
                 "Update 1.0.5, current " + plugin.getPluginMeta().getVersion()
-                        + ", https://github.com/notapng/All-in-one-Plugin/releases/latest",
+                        + ", https://github.com/notapng/notapng-epic-server-menu/releases/latest",
                 NamedTextColor.YELLOW);
 
         PlayerJoinEvent event = new PlayerJoinEvent(admin, Component.empty());
