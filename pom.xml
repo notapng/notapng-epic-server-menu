@@ -5,11 +5,11 @@
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>dev.notapng</groupId>
-  <artifactId>All-in-One-Plugin</artifactId>
+  <artifactId>notapng-epic-server-menu</artifactId>
   <version>1.2.0</version>
   <packaging>jar</packaging>
 
-  <name>All in One Plugin</name>
+  <name>notapng-epic-server-menu</name>
 
   <properties>
     <java.version>25</java.version>

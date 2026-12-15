@@ -1,4 +1,4 @@
-# Standardkonfiguration für AllInOnePlugin
+# Standardkonfiguration für notapng-epic-server-menu
 
 # Join-Nachricht. %player% wird durch den Spielernamen ersetzt.
 join-message: "&aWillkommen, %player%!"

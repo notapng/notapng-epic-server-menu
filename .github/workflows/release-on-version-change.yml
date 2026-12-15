@@ -80,7 +80,7 @@ jobs:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
         run: |
-          asset="target/All-in-One-Plugin-${RELEASE_VERSION}.jar"
+          asset="target/notapng-epic-server-menu-${RELEASE_VERSION}.jar"
           if [[ ! -f "$asset" ]]; then
             echo "::error::Expected release artifact '$asset' was not built."
             exit 1

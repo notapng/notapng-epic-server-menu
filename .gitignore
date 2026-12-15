@@ -2,3 +2,4 @@
 /.idea/
 /.vscode/
 *.iml
+!notapng-epic-server-menu.iml

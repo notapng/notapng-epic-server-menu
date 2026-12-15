@@ -1,4 +1,4 @@
-# All in One Plugin
+# notapng-epic-server-menu
 
 Ein Plugin für **Paper 26.3**. Entwickelt für **Java 25**.
 
@@ -14,15 +14,15 @@ Ein Plugin für **Paper 26.3**. Entwickelt für **Java 25**.
 | `/kick <Spieler> <Grund>` | Entfernt einen Spieler mit Begründung vom Server. |
 | `/menu` | Öffnet dein persönliches Menü für ChestPunch, den ChestPunch-Sound und die TPS-Anzeige. |
 
-Die Moderator-Befehle benötigen die Berechtigung `allinoneplugin.mod`, die standardmäßig Operatoren vorbehalten ist. `/menu` ist für alle Spieler verfügbar. Bei den Moderator-Befehlen ist der Spielername verpflichtend; sie können auch über die Serverkonsole ausgeführt werden.
+Die Moderator-Befehle benötigen die Berechtigung `notapng-epic-server-menu.mod`, die standardmäßig Operatoren vorbehalten ist. `/menu` ist für alle Spieler verfügbar. Bei den Moderator-Befehlen ist der Spielername verpflichtend; sie können auch über die Serverkonsole ausgeführt werden.
 
 ## Umschaltbare Funktionen (`/sigma`)
 
-`/sigma` öffnet für Spieler mit der Berechtigung `allinoneplugin.sigma` (standardmäßig Operatoren) das Servermenü. Spieler ohne diese Berechtigung gelangen in ihr persönliches Menü wie mit `/menu`; serverweite Einstellungen können sie nicht über `/sigma <Funktion> [on|off]` ändern. Im Servermenü lassen sich Funktionen per Linksklick aktivieren oder deaktivieren. Bei `NoCreeperGrief` schaltet ein Rechtsklick zusätzlich den Creeper-Schaden um. Berechtigte Spieler können die Funktionen auch direkt per Befehl umschalten; über die Konsole geht das ebenfalls. Ohne `on`/`off` wird umgeschaltet. Die Zustände werden unter `features` in der `config.yml` gespeichert.
+`/sigma` öffnet für Spieler mit der Berechtigung `notapng-epic-server-menu.sigma` (standardmäßig Operatoren) das Servermenü. Spieler ohne diese Berechtigung gelangen in ihr persönliches Menü wie mit `/menu`; serverweite Einstellungen können sie nicht über `/sigma <Funktion> [on|off]` ändern. Im Servermenü lassen sich Funktionen per Linksklick aktivieren oder deaktivieren. Bei `NoCreeperGrief` schaltet ein Rechtsklick zusätzlich den Creeper-Schaden um. Berechtigte Spieler können die Funktionen auch direkt per Befehl umschalten; über die Konsole geht das ebenfalls. Ohne `on`/`off` wird umgeschaltet. Die Zustände werden unter `features` in der `config.yml` gespeichert.
 
 | Funktion | ID | Beschreibung |
 | --- | --- | --- |
-| ChestPunch | `chest-punch` | Ein Linksklick mit einem Gegenstand auf eine Truhe, Falltruhe oder ein Fass (nicht mit einer Axt) bzw. auf einen Spender, Werfer oder Trichter (nicht mit einer Spitzhacke) legt den Stapel hinein. Nicht beim Schleichen. Jeder Spieler kann ChestPunch und den Sound im persönlichen `/menu` unabhängig für sich ein- oder ausschalten. Alternativ schaltet `/chestpunch` ChestPunch für den Spieler um (Berechtigung `allinoneplugin.chestpunch`, standardmäßig für alle). |
+| ChestPunch | `chest-punch` | Ein Linksklick mit einem Gegenstand auf eine Truhe, Falltruhe oder ein Fass (nicht mit einer Axt) bzw. auf einen Spender, Werfer oder Trichter (nicht mit einer Spitzhacke) legt den Stapel hinein. Nicht beim Schleichen. Jeder Spieler kann ChestPunch und den Sound im persönlichen `/menu` unabhängig für sich ein- oder ausschalten. Alternativ schaltet `/chestpunch` ChestPunch für den Spieler um (Berechtigung `notapng-epic-server-menu.chestpunch`, standardmäßig für alle). |
 | NoCreeperGrief | `no-creeper-grief` | Creeper-Explosionen zerstören keine Blöcke; ob sie Spielern und Entities Schaden zufügen, lässt sich per Rechtsklick im Menü umschalten. |
 | NoEndermanGrief | `no-enderman-grief` | Verhindert, dass Endermen Blöcke aufnehmen. Das Platzieren bereits getragener Blöcke bleibt unverändert. |
 
@@ -70,7 +70,7 @@ mvn clean package
 Das Plugin-JAR wird hier erzeugt:
 
 ```text
-target/All-in-One-Plugin-1.0.jar
+target/notapng-epic-server-menu-1.2.0.jar
 ```
 
 Kopiere die JAR-Datei in den `plugins`-Ordner deines Paper-Servers und starte den Server.

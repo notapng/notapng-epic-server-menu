@@ -49,7 +49,7 @@ jobs:
             -f 'query=query($owner:String!,$name:String!,$tag:String!){repository(owner:$owner,name:$name){release(tagName:$tag){databaseId}}}' \
             -f "owner=${GH_REPO%/*}" -f "name=${GH_REPO#*/}" -f "tag=$GITHUB_REF_NAME" \
             --jq 'if .data.repository == null then error("Repository not accessible") elif .data.repository.release == null then empty elif .data.repository.release.databaseId == null then error("Release ID unavailable") else .data.repository.release.databaseId end')
-          export ASSET_NAME="All-in-One-Plugin-${RELEASE_VERSION}.jar"
+          export ASSET_NAME="notapng-epic-server-menu-${RELEASE_VERSION}.jar"
           label="$ASSET_NAME (commit $RELEASE_COMMIT)"
           already_built=false
           if [[ -n "$release_id" ]]; then
@@ -89,7 +89,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: release-jar
-          path: target/All-in-One-Plugin-${{ steps.version.outputs.version }}.jar
+          path: target/notapng-epic-server-menu-${{ steps.version.outputs.version }}.jar
           if-no-files-found: error
 
   publish:
@@ -111,7 +111,7 @@ jobs:
           RELEASE_VERSION: ${{ needs.build.outputs.version }}
           RELEASE_COMMIT: ${{ needs.build.outputs.commit }}
         run: |
-          asset_name="All-in-One-Plugin-${RELEASE_VERSION}.jar"
+          asset_name="notapng-epic-server-menu-${RELEASE_VERSION}.jar"
           asset="release/$asset_name#$asset_name (commit $RELEASE_COMMIT)"
 
           if [[ "$GITHUB_EVENT_NAME" == "release" ]]; then

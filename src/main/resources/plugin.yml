@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://json.schemastore.org/bukkit-plugin.json
-name: AllInOnePlugin
-main: dev.notapng.allinoneplugin.AllInOnePlugin
+name: notapng-epic-server-menu
+main: dev.notapng.epicservermenu.NotapngEpicServerMenuPlugin
 author: notapng
 version: '${plugin.version}'
 api-version: '26.3'
@@ -8,27 +8,27 @@ commands:
   heal:
     description: Heilt einen Spieler vollständig.
     usage: /heal <Spieler>
-    permission: allinoneplugin.mod
+    permission: notapng-epic-server-menu.mod
   feed:
     description: Füllt die Hungeranzeige eines Spielers.
     usage: /feed <Spieler>
-    permission: allinoneplugin.mod
+    permission: notapng-epic-server-menu.mod
   fly:
     description: Aktiviert oder deaktiviert das Fliegen für einen Spieler.
     usage: /fly <Spieler>
-    permission: allinoneplugin.mod
+    permission: notapng-epic-server-menu.mod
   kick:
     description: Entfernt einen Spieler mit Begründung vom Server.
     usage: /kick <Spieler> <Grund>
-    permission: allinoneplugin.mod
+    permission: notapng-epic-server-menu.mod
   boom:
     description: Erzeugt eine Explosion bei einem Spieler ohne Blockschaden.
     usage: /boom <Spieler>
-    permission: allinoneplugin.mod
+    permission: notapng-epic-server-menu.mod
   jumpscare:
     description: Spielt einen schadensfreien Explosions-Effekt bei einem Spieler ab.
     usage: /jumpscare <Spieler>
-    permission: allinoneplugin.mod
+    permission: notapng-epic-server-menu.mod
   sigma:
     description: Öffnet für berechtigte Spieler das Servermenü, sonst das persönliche Menü.
     usage: /sigma [Funktion] [on|off]
@@ -38,14 +38,14 @@ commands:
   chestpunch:
     description: Schaltet ChestPunch für dich selbst ein oder aus.
     usage: /chestpunch
-    permission: allinoneplugin.chestpunch
+    permission: notapng-epic-server-menu.chestpunch
 permissions:
-  allinoneplugin.mod:
+  notapng-epic-server-menu.mod:
     description: Erlaubt die Nutzung der Moderator-Befehle.
     default: op
-  allinoneplugin.sigma:
+  notapng-epic-server-menu.sigma:
     description: Erlaubt das Aktivieren und Deaktivieren von Funktionen über /sigma.
     default: op
-  allinoneplugin.chestpunch:
+  notapng-epic-server-menu.chestpunch:
     description: Erlaubt die Nutzung von ChestPunch.
     default: true

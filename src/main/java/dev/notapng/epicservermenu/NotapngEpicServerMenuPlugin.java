@@ -1,0 +1,143 @@
+package dev.notapng.epicservermenu;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.logging.Logger;
+import org.bukkit.Bukkit;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.java.JavaPlugin;
+import dev.notapng.epicservermenu.commands.BoomCommand;
+import dev.notapng.epicservermenu.commands.ChestPunchCommand;
+import dev.notapng.epicservermenu.commands.FeedCommand;
+import dev.notapng.epicservermenu.commands.FlyCommand;
+import dev.notapng.epicservermenu.commands.HealCommand;
+import dev.notapng.epicservermenu.commands.JumpscareCommand;
+import dev.notapng.epicservermenu.commands.KickCommand;
+import dev.notapng.epicservermenu.commands.MenuCommand;
+import dev.notapng.epicservermenu.commands.SigmaCommand;
+import dev.notapng.epicservermenu.features.FeatureManager;
+import dev.notapng.epicservermenu.features.PlayerMenuListener;
+import dev.notapng.epicservermenu.features.SigmaMenuListener;
+import dev.notapng.epicservermenu.features.TpsDisplayManager;
+import dev.notapng.epicservermenu.listeners.BlockBreakListener;
+import dev.notapng.epicservermenu.listeners.BoomDamageListener;
+import dev.notapng.epicservermenu.listeners.ChestPunchListener;
+import dev.notapng.epicservermenu.listeners.CreeperExplosionListener;
+import dev.notapng.epicservermenu.listeners.EndermanGriefListener;
+import dev.notapng.epicservermenu.listeners.PlayerChatListener;
+import dev.notapng.epicservermenu.listeners.PlayerJoinListener;
+
+public class NotapngEpicServerMenuPlugin extends JavaPlugin {
+
+    private static final String LEGACY_DATA_FOLDER = "AllInOnePlugin";
+
+    private volatile String availableUpdateVersion;
+    private TpsDisplayManager tpsDisplayManager;
+
+    @Override
+    public void onEnable() {
+        // Plugin aktivieren
+        getLogger().info("notapng-epic-server-menu wurde erfolgreich aktiviert!");
+
+        migrateLegacyDataFolder(getDataFolder().toPath(), getLogger());
+
+        // Konfiguration laden/generieren
+        saveDefaultConfig();
+
+        registerCommand("heal", new HealCommand());
+        registerCommand("feed", new FeedCommand());
+        registerCommand("fly", new FlyCommand());
+        registerCommand("kick", new KickCommand());
+        BoomDamageListener boomDamageListener = new BoomDamageListener();
+        registerCommand("boom", new BoomCommand(boomDamageListener));
+        registerCommand("jumpscare", new JumpscareCommand(boomDamageListener));
+
+        // Umschaltbare Funktionen
+        FeatureManager features = new FeatureManager(this);
+        ChestPunchListener chestPunchListener = new ChestPunchListener(this, features);
+        tpsDisplayManager = new TpsDisplayManager(this);
+        registerCommand("sigma", new SigmaCommand(this, features, chestPunchListener, tpsDisplayManager));
+        registerCommand("menu", new MenuCommand(chestPunchListener, tpsDisplayManager));
+        registerCommand("chestpunch", new ChestPunchCommand(this, features, chestPunchListener));
+
+        // Event-Listener registrieren
+        Bukkit.getPluginManager().registerEvents(new PlayerJoinListener(this, features), this);
+        Bukkit.getPluginManager().registerEvents(new BlockBreakListener(), this);
+        Bukkit.getPluginManager().registerEvents(new PlayerChatListener(this), this);
+        Bukkit.getPluginManager().registerEvents(new SigmaMenuListener(this, features), this);
+        Bukkit.getPluginManager().registerEvents(tpsDisplayManager, this);
+        Bukkit.getPluginManager().registerEvents(
+                new PlayerMenuListener(this, chestPunchListener, tpsDisplayManager), this);
+        Bukkit.getPluginManager().registerEvents(chestPunchListener, this);
+        Bukkit.getPluginManager().registerEvents(new CreeperExplosionListener(features), this);
+        Bukkit.getPluginManager().registerEvents(new EndermanGriefListener(features), this);
+        tpsDisplayManager.restoreOnlinePlayers();
+
+        if (getConfig().getBoolean("update-check.enabled", true)) {
+            Bukkit.getScheduler().runTaskAsynchronously(this,
+                    new UpdateChecker(
+                            getPluginMeta().getVersion(),
+                            getLogger(),
+                            getConfig().getString("update-check.available-message",
+                                    UpdateChecker.DEFAULT_AVAILABLE_MESSAGE),
+                            getConfig().getString("update-check.download-message",
+                                    UpdateChecker.DEFAULT_DOWNLOAD_MESSAGE),
+                            this::setAvailableUpdateVersion));
+        }
+    }
+
+    public String getAvailableUpdateVersion() {
+        return availableUpdateVersion;
+    }
+
+    void setAvailableUpdateVersion(String version) {
+        availableUpdateVersion = version;
+    }
+
+    static void migrateLegacyDataFolder(Path dataFolder, Logger logger) {
+        Path legacyDataFolder = dataFolder.resolveSibling(LEGACY_DATA_FOLDER);
+        if (!Files.exists(legacyDataFolder)) {
+            return;
+        }
+        if (!Files.isDirectory(legacyDataFolder)) {
+            throw new IllegalStateException("Legacy plugin data path is not a directory: " + legacyDataFolder);
+        }
+
+        try {
+            if (Files.exists(dataFolder)) {
+                try (var entries = Files.list(dataFolder)) {
+                    if (entries.findAny().isPresent()) {
+                        logger.warning("Legacy plugin data was not migrated because the new data directory is not empty: "
+                                + dataFolder);
+                        return;
+                    }
+                }
+                Files.delete(dataFolder);
+            }
+            Files.move(legacyDataFolder, dataFolder);
+            logger.info("Migrated plugin data from " + legacyDataFolder + " to " + dataFolder);
+        } catch (IOException exception) {
+            throw new IllegalStateException(
+                    "Could not migrate plugin data from " + legacyDataFolder + " to " + dataFolder, exception);
+        }
+    }
+
+    private void registerCommand(String name, CommandExecutor executor) {
+        PluginCommand command = getCommand(name);
+        if (command == null) {
+            throw new IllegalStateException("Command '" + name + "' is not defined in plugin.yml");
+        }
+        command.setExecutor(executor);
+    }
+
+    @Override
+    public void onDisable() {
+        if (tpsDisplayManager != null) {
+            tpsDisplayManager.shutdown();
+        }
+        // Plugin deaktivieren
+        getLogger().info("notapng-epic-server-menu wird deaktiviert...");
+    }
+}
