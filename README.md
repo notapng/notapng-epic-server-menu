@@ -1,6 +1,6 @@
 # notapng-epic-server-menu
 
-Ein Plugin für **Paper 26.3**. Entwickelt für **Java 25**.
+Ein Plugin für **Paper 26.3 und Folia 26.3**. Entwickelt für **Java 25**.
 
 ## Funktionen
 
@@ -53,7 +53,7 @@ den konfigurierbaren Hinweis außerdem bei jedem Betreten des Servers.
 
 ## Voraussetzungen
 
-- Minecraft-Server **Paper 26.3**
+- Minecraft-Server **Paper 26.3 oder Folia 26.3**
 - **Java 25** für Paper und den Build
 - **Maven** zum Bauen des Plugins
 
@@ -73,7 +73,7 @@ Das Plugin-JAR wird hier erzeugt:
 target/notapng-epic-server-menu-1.2.0.jar
 ```
 
-Kopiere die JAR-Datei in den `plugins`-Ordner deines Paper-Servers und starte den Server.
+Kopiere die JAR-Datei in den `plugins`-Ordner deines Paper- oder Folia-Servers und starte den Server.
 
 ## Build-System
 

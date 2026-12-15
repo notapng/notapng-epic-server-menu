@@ -151,6 +151,7 @@ class NotapngEpicServerMenuPluginTest {
         target.setFoodLevel(5);
 
         assertTrue(moderator.performCommand("notapng-epic-server-menu:heal Target"));
+        runScheduledTasks();
         assertEquals(maximumHealth, target.getHealth());
         assertEquals(20, target.getFoodLevel());
         assertEquals(7, moderator.getHealth());
@@ -158,14 +159,17 @@ class NotapngEpicServerMenuPluginTest {
 
         target.setFoodLevel(5);
         assertTrue(moderator.performCommand("notapng-epic-server-menu:feed Target"));
+        runScheduledTasks();
         assertEquals(20, target.getFoodLevel());
         assertEquals(6, moderator.getFoodLevel());
 
         assertFalse(target.getAllowFlight());
         assertTrue(moderator.performCommand("notapng-epic-server-menu:fly Target"));
+        runScheduledTasks();
         assertTrue(target.getAllowFlight());
         assertFalse(moderator.getAllowFlight());
         assertTrue(moderator.performCommand("notapng-epic-server-menu:fly Target"));
+        runScheduledTasks();
         assertFalse(target.getAllowFlight());
 
         assertTrue(moderator.performCommand("notapng-epic-server-menu:heal Moderator"));
@@ -200,12 +204,14 @@ class NotapngEpicServerMenuPluginTest {
         assertTrue(explosions.isEmpty());
 
         assertTrue(moderator.performCommand("notapng-epic-server-menu:boom Target"));
+        runScheduledTasks();
         assertEquals(1, explosions.size());
         assertEquals(target.getLocation(), explosions.get(0));
 
         clearMessages(moderator);
         clearMessages(target);
         assertTrue(moderator.performCommand("notapng-epic-server-menu:jumpscare Target"));
+        runScheduledTasks();
         assertEquals(1, explosions.size());
 
         assertEquals(Component.text("BOOM!", NamedTextColor.RED), target.nextComponentMessage());
@@ -216,6 +222,7 @@ class NotapngEpicServerMenuPluginTest {
         clearMessages(target);
         explosionAllowed.set(false);
         assertTrue(moderator.performCommand("notapng-epic-server-menu:boom Target"));
+        runScheduledTasks();
         assertEquals(Component.text("Die Explosion bei Target konnte nicht ausgelöst werden.", NamedTextColor.RED),
                 moderator.nextComponentMessage());
         assertNull(target.nextComponentMessage());
@@ -256,6 +263,7 @@ class NotapngEpicServerMenuPluginTest {
         target.setFoodLevel(5);
 
         assertTrue(server.dispatchCommand(server.getConsoleSender(), "notapng-epic-server-menu:feed Target"));
+        runScheduledTasks();
         assertEquals(20, target.getFoodLevel());
     }
 
@@ -281,14 +289,17 @@ class NotapngEpicServerMenuPluginTest {
 
         sender.addAttachment(plugin, "notapng-epic-server-menu.mod", true);
         assertTrue(sender.performCommand("notapng-epic-server-menu:feed Target"));
+        runScheduledTasks();
         assertEquals(20, target.getFoodLevel());
         assertTrue(sender.performCommand("notapng-epic-server-menu:kick Target Test"));
+        runScheduledTasks();
         assertFalse(target.isOnline());
 
         PlayerMock operator = server.addPlayer("Operator");
         operator.setOp(true);
         PlayerMock otherTarget = server.addPlayer("OtherTarget");
         assertTrue(operator.performCommand("notapng-epic-server-menu:kick OtherTarget Test"));
+        runScheduledTasks();
         assertFalse(otherTarget.isOnline());
     }
 
@@ -549,6 +560,10 @@ class NotapngEpicServerMenuPluginTest {
     private void punch(PlayerMock player, Block block) {
         server.getPluginManager().callEvent(new PlayerInteractEvent(player, Action.LEFT_CLICK_BLOCK,
                 player.getInventory().getItemInMainHand(), block, BlockFace.UP, EquipmentSlot.HAND));
+    }
+
+    private void runScheduledTasks() {
+        server.getScheduler().performTicks(2);
     }
 
     private InventoryClickEvent clickInventorySlot(InventoryView view, int slot) {

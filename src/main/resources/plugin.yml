@@ -4,6 +4,7 @@ main: dev.notapng.epicservermenu.NotapngEpicServerMenuPlugin
 author: notapng
 version: '${plugin.version}'
 api-version: '26.3'
+folia-supported: true
 commands:
   heal:
     description: Heilt einen Spieler vollständig.

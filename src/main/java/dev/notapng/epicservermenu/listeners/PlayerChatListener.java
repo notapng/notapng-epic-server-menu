@@ -23,10 +23,10 @@ public class PlayerChatListener implements Listener {
         Component message = event.message();
         String plainMessage = PlainTextComponentSerializer.plainText().serialize(message);
 
-        plugin.getServer().getScheduler().runTask(plugin, () -> {
+        player.getScheduler().run(plugin, task -> {
             player.sendMessage(Component.text("Du hast geschrieben: ", NamedTextColor.GREEN)
                     .append(message.color(NamedTextColor.WHITE)));
             plugin.getLogger().info(() -> player.getName() + " schrieb: " + plainMessage);
-        });
+        }, () -> { });
     }
 }

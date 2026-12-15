@@ -15,7 +15,10 @@ public final class ConfiguredMessages {
 
     public static Component component(
             JavaPlugin plugin, String path, String defaultMessage, Map<String, String> placeholders) {
-        String message = plugin.getConfig().getString(path, defaultMessage);
+        String message;
+        synchronized (plugin.getConfig()) {
+            message = plugin.getConfig().getString(path, defaultMessage);
+        }
         for (Map.Entry<String, String> placeholder : placeholders.entrySet()) {
             message = message.replace("%" + placeholder.getKey() + "%", placeholder.getValue());
         }

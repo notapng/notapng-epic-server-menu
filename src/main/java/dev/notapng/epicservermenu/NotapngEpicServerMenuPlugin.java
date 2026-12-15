@@ -46,13 +46,13 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         // Konfiguration laden/generieren
         saveDefaultConfig();
 
-        registerCommand("heal", new HealCommand());
-        registerCommand("feed", new FeedCommand());
-        registerCommand("fly", new FlyCommand());
-        registerCommand("kick", new KickCommand());
+        registerCommand("heal", new HealCommand(this));
+        registerCommand("feed", new FeedCommand(this));
+        registerCommand("fly", new FlyCommand(this));
+        registerCommand("kick", new KickCommand(this));
         BoomDamageListener boomDamageListener = new BoomDamageListener();
-        registerCommand("boom", new BoomCommand(boomDamageListener));
-        registerCommand("jumpscare", new JumpscareCommand(boomDamageListener));
+        registerCommand("boom", new BoomCommand(this, boomDamageListener));
+        registerCommand("jumpscare", new JumpscareCommand(this, boomDamageListener));
 
         // Umschaltbare Funktionen
         FeatureManager features = new FeatureManager(this);
@@ -75,16 +75,24 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new EndermanGriefListener(features), this);
         tpsDisplayManager.restoreOnlinePlayers();
 
-        if (getConfig().getBoolean("update-check.enabled", true)) {
-            Bukkit.getScheduler().runTaskAsynchronously(this,
-                    new UpdateChecker(
-                            getPluginMeta().getVersion(),
-                            getLogger(),
-                            getConfig().getString("update-check.available-message",
-                                    UpdateChecker.DEFAULT_AVAILABLE_MESSAGE),
-                            getConfig().getString("update-check.download-message",
-                                    UpdateChecker.DEFAULT_DOWNLOAD_MESSAGE),
-                            this::setAvailableUpdateVersion));
+        boolean updateCheckEnabled;
+        String availableMessage;
+        String downloadMessage;
+        synchronized (getConfig()) {
+            updateCheckEnabled = getConfig().getBoolean("update-check.enabled", true);
+            availableMessage = getConfig().getString("update-check.available-message",
+                    UpdateChecker.DEFAULT_AVAILABLE_MESSAGE);
+            downloadMessage = getConfig().getString("update-check.download-message",
+                    UpdateChecker.DEFAULT_DOWNLOAD_MESSAGE);
+        }
+        if (updateCheckEnabled) {
+            UpdateChecker updateChecker = new UpdateChecker(
+                    getPluginMeta().getVersion(),
+                    getLogger(),
+                    availableMessage,
+                    downloadMessage,
+                    this::setAvailableUpdateVersion);
+            getServer().getAsyncScheduler().runNow(this, task -> updateChecker.run());
         }
     }
 
