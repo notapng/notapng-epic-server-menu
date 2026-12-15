@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://json.schemastore.org/bukkit-plugin.json
 name: AllInOnePlugin
-main: dev.moonyxk.allinoneplugin.AllInOnePlugin
-author: moonyxk
+main: dev.notapng.allinoneplugin.AllInOnePlugin
+author: notapng
 version: '${plugin.version}'
 api-version: '26.3'
 commands:
