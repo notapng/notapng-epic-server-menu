@@ -1,6 +1,7 @@
 package dev.notapng.epicservermenu.commands;
 
 import java.util.function.Consumer;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.command.BlockCommandSender;
@@ -22,6 +23,24 @@ final class CommandTarget {
     }
 
     static Consumer<String> createReply(JavaPlugin plugin, CommandSender sender, Player target) {
+        if (sender == target) {
+            return message -> sender.sendMessage(message);
+        }
+        if (sender instanceof Player player) {
+            return message -> player.getScheduler().run(
+                    plugin, task -> player.sendMessage(message), () -> { });
+        }
+        if (sender instanceof BlockCommandSender blockSender) {
+            Location location = blockSender.getBlock().getLocation();
+            return message -> plugin.getServer().getRegionScheduler().run(
+                    plugin, location, task -> sender.sendMessage(message));
+        }
+        return message -> plugin.getServer().getGlobalRegionScheduler().run(
+                plugin, task -> sender.sendMessage(message));
+    }
+
+    static Consumer<Component> createComponentReply(
+            JavaPlugin plugin, CommandSender sender, Player target) {
         if (sender == target) {
             return message -> sender.sendMessage(message);
         }

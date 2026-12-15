@@ -40,6 +40,19 @@ commands:
     description: Schaltet ChestPunch für dich selbst ein oder aus.
     usage: /chestpunch
     permission: notapng-epic-server-menu.chestpunch
+  tpd:
+    description: Zeigt das TimePerDay-Profil oder schaltet die Actionbar-Anzeige um.
+    usage: /tpd [time|settings]
+    aliases: [timeleft]
+    permission: timeperday.use
+  tpdadmin:
+    description: Verwalte TimePerDay-Limits, Levels und Whitelist.
+    usage: /tpdadmin <Befehl>
+    permission: timeperday.admin
+  tpddebug:
+    description: Löst TimePerDay-Debugereignisse aus.
+    usage: /tpddebug <dayover|warn|timeout>
+    permission: timeperday.debug
 permissions:
   notapng-epic-server-menu.mod:
     description: Erlaubt die Nutzung der Moderator-Befehle.
@@ -50,3 +63,15 @@ permissions:
   notapng-epic-server-menu.chestpunch:
     description: Erlaubt die Nutzung von ChestPunch.
     default: true
+  timeperday.use:
+    description: Erlaubt die Anzeige des eigenen TimePerDay-Profils.
+    default: true
+  timeperday.admin:
+    description: Erlaubt die Verwaltung von TimePerDay.
+    default: op
+  timeperday.bypass:
+    description: Umgeht das tägliche TimePerDay-Spielzeitlimit.
+    default: false
+  timeperday.debug:
+    description: Erlaubt TimePerDay-Debugbefehle.
+    default: op

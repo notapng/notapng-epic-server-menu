@@ -14,6 +14,9 @@ public enum Feature {
             "Spieler behalten nach dem Tod ihr Inventar und ihre Erfahrung.", true, false),
     TIME_PAUSE("time-pause", "TimePause", Material.CLOCK,
             "Pausiert die Spielzeit, solange kein Spieler im Survival-Modus online ist."),
+    TIME_PER_DAY("time-per-day", "TimePerDay", Material.RECOVERY_COMPASS,
+            "Begrenzt die tägliche Spielzeit und verwaltet Whitelist, Warnungen, Levels und Kits.",
+            true, false),
     FIRST_JOIN_RECIPES("first-join-recipes", "Alle Rezepte beim ersten Beitritt", Material.KNOWLEDGE_BOOK,
             "Gibt neuen Spielern beim ersten Beitritt alle Rezepte.", false, false);
 

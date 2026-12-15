@@ -75,7 +75,9 @@ class NotapngEpicServerMenuPluginTest {
     @Test
     void enablesAndRegistersCommands() {
         assertTrue(plugin.isEnabled());
-        for (String name : new String[] {"heal", "feed", "fly", "kick", "boom", "jumpscare", "sigma", "menu", "chestpunch"}) {
+        for (String name : new String[] {
+                "heal", "feed", "fly", "kick", "boom", "jumpscare", "sigma", "menu",
+                "chestpunch", "tpd", "tpdadmin", "tpddebug"}) {
             assertNotNull(plugin.getCommand(name), "Command not registered: " + name);
         }
         for (String name : new String[] {"test", "balance", "pay", "shop"}) {
@@ -327,6 +329,7 @@ class NotapngEpicServerMenuPluginTest {
         assertTrue(plugin.getConfig().getBoolean("features.no-enderman-grief"));
         assertFalse(plugin.getConfig().getBoolean("features.keep-inventory"));
         assertFalse(plugin.getConfig().getBoolean("features.first-join-recipes"));
+        assertFalse(plugin.getConfig().getBoolean("features.time-per-day"));
         assertNull(plugin.getCommand("sigma").getPermission());
         assertEquals(PermissionDefault.OP, server.getPluginManager().getPermission(SigmaCommand.PERMISSION).getDefault());
 
@@ -340,6 +343,8 @@ class NotapngEpicServerMenuPluginTest {
                 view.getTopInventory().getItem(Feature.KEEP_INVENTORY.ordinal()).getType());
         assertEquals(Material.KNOWLEDGE_BOOK,
                 view.getTopInventory().getItem(Feature.FIRST_JOIN_RECIPES.ordinal()).getType());
+        assertEquals(Material.RECOVERY_COMPASS,
+                view.getTopInventory().getItem(Feature.TIME_PER_DAY.ordinal()).getType());
 
         clickInventorySlot(view, Feature.NO_ENDERMAN_GRIEF.ordinal());
         assertFalse(plugin.getConfig().getBoolean("features.no-enderman-grief"));
@@ -373,6 +378,11 @@ class NotapngEpicServerMenuPluginTest {
         assertTrue(plugin.getConfig().getBoolean("features.first-join-recipes"));
         clickInventorySlot(view, Feature.FIRST_JOIN_RECIPES.ordinal());
         assertFalse(plugin.getConfig().getBoolean("features.first-join-recipes"));
+
+        clickInventorySlot(view, Feature.TIME_PER_DAY.ordinal());
+        assertTrue(plugin.getConfig().getBoolean("features.time-per-day"));
+        clickInventorySlot(view, Feature.TIME_PER_DAY.ordinal());
+        assertFalse(plugin.getConfig().getBoolean("features.time-per-day"));
     }
 
     @Test

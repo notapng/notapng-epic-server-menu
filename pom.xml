@@ -51,6 +51,14 @@
         <directory>src/main/resources</directory>
         <filtering>true</filtering>
       </resource>
+      <resource>
+        <directory>${project.basedir}</directory>
+        <targetPath>META-INF</targetPath>
+        <filtering>false</filtering>
+        <includes>
+          <include>THIRD-PARTY-NOTICES.md</include>
+        </includes>
+      </resource>
     </resources>
   </build>
 

@@ -7,6 +7,7 @@ import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.command.TabCompleter;
 import org.bukkit.plugin.java.JavaPlugin;
 import dev.notapng.epicservermenu.commands.BoomCommand;
 import dev.notapng.epicservermenu.commands.ChestPunchCommand;
@@ -17,10 +18,15 @@ import dev.notapng.epicservermenu.commands.JumpscareCommand;
 import dev.notapng.epicservermenu.commands.KickCommand;
 import dev.notapng.epicservermenu.commands.MenuCommand;
 import dev.notapng.epicservermenu.commands.SigmaCommand;
+import dev.notapng.epicservermenu.commands.TimePerDayAdminCommand;
+import dev.notapng.epicservermenu.commands.TimePerDayCommand;
+import dev.notapng.epicservermenu.commands.TimePerDayDebugCommand;
 import dev.notapng.epicservermenu.features.FeatureManager;
 import dev.notapng.epicservermenu.features.PlayerMenuListener;
 import dev.notapng.epicservermenu.features.SigmaMenuListener;
 import dev.notapng.epicservermenu.features.TpsDisplayManager;
+import dev.notapng.epicservermenu.features.timeperday.TimePerDayListener;
+import dev.notapng.epicservermenu.features.timeperday.TimePerDayManager;
 import dev.notapng.epicservermenu.listeners.BlockBreakListener;
 import dev.notapng.epicservermenu.listeners.BoomDamageListener;
 import dev.notapng.epicservermenu.listeners.ChestPunchListener;
@@ -38,6 +44,7 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
     private volatile String availableUpdateVersion;
     private FeatureManager features;
     private TpsDisplayManager tpsDisplayManager;
+    private TimePerDayManager timePerDayManager;
 
     @Override
     public void onEnable() {
@@ -59,11 +66,16 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
 
         // Umschaltbare Funktionen
         features = new FeatureManager(this);
+        timePerDayManager = new TimePerDayManager(this, features);
+        timePerDayManager.load();
         ChestPunchListener chestPunchListener = new ChestPunchListener(this, features);
         tpsDisplayManager = new TpsDisplayManager(this);
         registerCommand("sigma", new SigmaCommand(this, features, chestPunchListener, tpsDisplayManager));
         registerCommand("menu", new MenuCommand(chestPunchListener, tpsDisplayManager));
         registerCommand("chestpunch", new ChestPunchCommand(this, features, chestPunchListener));
+        registerCommand("tpd", new TimePerDayCommand(timePerDayManager));
+        registerCommand("tpdadmin", new TimePerDayAdminCommand(this, timePerDayManager));
+        registerCommand("tpddebug", new TimePerDayDebugCommand(this, timePerDayManager));
 
         // Event-Listener registrieren
         Bukkit.getPluginManager().registerEvents(new PlayerJoinListener(this, features), this);
@@ -78,8 +90,10 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new EndermanGriefListener(features), this);
         Bukkit.getPluginManager().registerEvents(new TimePauseListener(features), this);
         Bukkit.getPluginManager().registerEvents(new WorldGameRuleListener(features), this);
+        Bukkit.getPluginManager().registerEvents(new TimePerDayListener(timePerDayManager), this);
         features.applyConfiguredGameRules();
         tpsDisplayManager.restoreOnlinePlayers();
+        timePerDayManager.start();
 
         boolean updateCheckEnabled;
         String availableMessage;
@@ -104,6 +118,10 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
 
     public String getAvailableUpdateVersion() {
         return availableUpdateVersion;
+    }
+
+    public TimePerDayManager getTimePerDayManager() {
+        return timePerDayManager;
     }
 
     void setAvailableUpdateVersion(String version) {
@@ -144,6 +162,9 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
             throw new IllegalStateException("Command '" + name + "' is not defined in plugin.yml");
         }
         command.setExecutor(executor);
+        if (executor instanceof TabCompleter tabCompleter) {
+            command.setTabCompleter(tabCompleter);
+        }
     }
 
     @Override
@@ -153,6 +174,9 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         }
         if (tpsDisplayManager != null) {
             tpsDisplayManager.shutdown();
+        }
+        if (timePerDayManager != null) {
+            timePerDayManager.shutdown();
         }
         // Plugin deaktivieren
         getLogger().info("notapng-epic-server-menu wird deaktiviert...");

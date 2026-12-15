@@ -13,6 +13,9 @@ Ein Plugin für **Paper 26.3 und Folia 26.3**. Entwickelt für **Java 25**.
 | `/jumpscare <Spieler>` | Spielt beim Spieler einen Explosions-Effekt ab, ohne eine echte Explosion auszulösen oder Schaden und Blockschaden zu verursachen. |
 | `/kick <Spieler> <Grund>` | Entfernt einen Spieler mit Begründung vom Server. |
 | `/menu` | Öffnet dein persönliches Menü für ChestPunch, den ChestPunch-Sound und die TPS-Anzeige. |
+| `/tpd [time\|settings]` | Zeigt das TimePerDay-Profil oder schaltet die persönliche Actionbar-Anzeige der Restzeit um. |
+| `/tpdadmin <Befehl>` | Verwaltet TimePerDay-Limits, Levels, Whitelist und gespeicherte Zustände. |
+| `/tpddebug <Befehl>` | Löst nach expliziter Freigabe diagnostische TimePerDay-Ereignisse aus. |
 
 Die Moderator-Befehle benötigen die Berechtigung `notapng-epic-server-menu.mod`, die standardmäßig Operatoren vorbehalten ist. `/menu` ist für alle Spieler verfügbar. Bei den Moderator-Befehlen ist der Spielername verpflichtend; sie können auch über die Serverkonsole ausgeführt werden.
 
@@ -27,8 +30,47 @@ Die Moderator-Befehle benötigen die Berechtigung `notapng-epic-server-menu.mod`
 | NoEndermanGrief | `no-enderman-grief` | Verhindert, dass Endermen Blöcke aufnehmen. Das Platzieren bereits getragener Blöcke bleibt unverändert. |
 | KeepInventory | `keep-inventory` | Schaltet das Minecraft-Gamerule `keepInventory` in allen geladenen Welten ein oder aus. Spieler behalten so nach dem Tod Inventar und Erfahrung. Später geladene Welten übernehmen den gespeicherten Zustand. |
 | TimePause | `time-pause` | Schaltet das Minecraft-Gamerule `advance_time` aus, solange kein Spieler im Survival-Modus online ist. Beim Beitritt oder Wechsel in den Survival-Modus läuft die Spielzeit weiter; später geladene Welten übernehmen den aktuellen Zustand. |
+| TimePerDay | `time-per-day` | Begrenzt die Spielzeit jedes Spielers pro Tag, warnt vor Ablauf und kickt nicht-whitelistete Spieler am Limit. Limits, Whitelist, Progressionslevel und tägliche Kits werden persistent gespeichert. Standardmäßig deaktiviert. |
 
 Im persönlichen `/menu` schaltet ein Linksklick auf die TPS-Anzeige den ausgewählten Ausgabemodus ein oder aus. Ein Rechtsklick wechselt zwischen Tablist, Actionbar und Bossbar. Angezeigt werden TPS und MSPT; Actionbar und Bossbar zeigen zusätzlich den Ping. Die Auswahl wird pro Spieler gespeichert.
+
+## TimePerDay
+
+Das Feature ist bewusst standardmäßig deaktiviert und lässt sich über `/sigma time-per-day on`
+oder über das eigene Feld im Servermenü aktivieren. `/tpd` zeigt die heutige Spielzeit,
+Restzeit, Session-Punkte, Gesamtlevel und das beste erreichbare Kit. `/tpd settings`
+schaltet die persönliche Actionbar-Anzeige um. `timeleft` ist ein Alias für `/tpd`.
+
+`/tpdadmin` stellt diese Verwaltungsbefehle bereit:
+
+| Befehl | Wirkung |
+| --- | --- |
+| `/tpdadmin set <Spieler> <Minuten>` | Setzt ein individuelles Tageslimit. |
+| `/tpdadmin setdefault <Minuten>` | Ändert das Standardlimit für Spieler ohne individuelles Limit. |
+| `/tpdadmin info [Spieler]` | Zeigt Zeit, Level und Whitelist-Status. |
+| `/tpdadmin whitelist <add\|remove> <Spieler>` | Erteilt oder entfernt unbegrenzte Spielzeit. |
+| `/tpdadmin resetplayer <Spieler>` | Setzt nur die heutige Spielzeit des Spielers zurück. |
+| `/tpdadmin setlevel <Spieler> <Level>` | Setzt das persistente Gesamtlevel. |
+| `/tpdadmin addlevel <Spieler> <Level>` | Erhöht das persistente Gesamtlevel. |
+| `/tpdadmin reset` | Setzt alle TimePerDay-Daten und aktive Spielerzustände global zurück. |
+| `/tpdadmin reload` | Lädt Konfiguration und Daten neu. |
+
+Die Berechtigungen `timeperday.use`, `timeperday.admin`, `timeperday.bypass` und
+`timeperday.debug` entsprechen den Funktionen des übernommenen Plugins. `timeperday.bypass`
+ist wie ein Whitelist-Eintrag dauerhaft unbegrenzt.
+
+Die Zeitzone für den Tageswechsel, Warnschwellen, MiniMessage-Texte, Itemwerte und Kits werden
+unter `time-per-day` in der `config.yml` konfiguriert. Bei aktivem `reset-player-on-day: true`
+werden am Tageswechsel Inventar, Enderchest und Erfahrungswerte vor dem Reset in das Gesamtlevel
+übernommen; der Spieler wird anschließend auf Survival, volle Versorgung und den Weltspawn
+gesetzt. Die Option kann auf `false` gestellt werden, wenn nur die täglichen Zeit- und
+Kit-Werte zurückgesetzt werden sollen.
+
+Beim ersten Start wird eine vorhandene Datei
+`plugins/TimePerDayWhitelist/playerdata.yml` ohne Veränderung der Quelle nach
+`plugins/notapng-epic-server-menu/time-per-day.yml` übernommen. Bereits vorhandene
+TimePerDay-Daten im neuen Plugin werden dabei nicht überschrieben. Die eigenständigen Border-
+und Weltregenerationssysteme des Quellplugins sind nicht Teil dieses Features.
 
 Zusätzliche Funktionen:
 
@@ -72,7 +114,7 @@ mvn clean package
 Das Plugin-JAR wird hier erzeugt:
 
 ```text
-target/notapng-epic-server-menu-1.2.0.jar
+target/notapng-epic-server-menu-1.2.4.jar
 ```
 
 Kopiere die JAR-Datei in den `plugins`-Ordner deines Paper- oder Folia-Servers und starte den Server.
@@ -80,6 +122,13 @@ Kopiere die JAR-Datei in den `plugins`-Ordner deines Paper- oder Folia-Servers u
 ## Build-System
 
 Dieses Projekt verwendet **Maven**, nicht Gradle. Ein Gradle-Wrapper (`gradlew`) ist nicht vorhanden. Zum Bauen verwendest du `mvn clean package`.
+
+## Drittanbietercode
+
+Der TimePerDay-Kern wurde aus
+[TimePerDayWhitelist_Plugin](https://github.com/notapng/TimePerDayWhitelist_Plugin)
+integriert und ist MIT-lizenziert. Der vollständige Hinweis steht in
+[`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 
 ## GitHub Actions
 
