@@ -12,6 +12,8 @@ public enum Feature {
             "Endermen können keine Blöcke mehr aufnehmen."),
     KEEP_INVENTORY("keep-inventory", "KeepInventory", Material.TOTEM_OF_UNDYING,
             "Spieler behalten nach dem Tod ihr Inventar und ihre Erfahrung.", true, false),
+    TIME_PAUSE("time-pause", "TimePause", Material.CLOCK,
+            "Pausiert die Spielzeit, solange kein Spieler im Survival-Modus online ist."),
     FIRST_JOIN_RECIPES("first-join-recipes", "Alle Rezepte beim ersten Beitritt", Material.KNOWLEDGE_BOOK,
             "Gibt neuen Spielern beim ersten Beitritt alle Rezepte.", false, false);
 

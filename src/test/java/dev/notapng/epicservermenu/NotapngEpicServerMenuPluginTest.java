@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -29,8 +30,10 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.WorldLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.InventoryView;
@@ -427,6 +430,84 @@ class NotapngEpicServerMenuPluginTest {
 
         assertTrue(features.isEnabled(Feature.KEEP_INVENTORY));
         assertTrue(world.getGameRuleValue(GameRules.KEEP_INVENTORY));
+    }
+
+    @Test
+    void timePauseTracksSurvivalPlayersAndWorldLoads() {
+        WorldMock firstWorld = new WorldMock(new WorldCreator("time-pause-first"));
+        firstWorld.setGameRule(GameRules.ADVANCE_TIME, true);
+        server.addWorld(firstWorld);
+        server.getPluginManager().callEvent(new WorldLoadEvent(firstWorld));
+        assertFalse(firstWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
+
+        PlayerMock creative = server.addPlayer("Creative");
+        creative.setGameMode(GameMode.CREATIVE);
+        server.getPluginManager().callEvent(
+                new PlayerJoinEvent(creative, Component.empty()));
+        assertFalse(firstWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
+
+        PlayerGameModeChangeEvent cancelledChange =
+                new PlayerGameModeChangeEvent(creative, GameMode.SURVIVAL);
+        cancelledChange.setCancelled(true);
+        server.getPluginManager().callEvent(cancelledChange);
+        assertFalse(firstWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
+
+        creative.setGameMode(GameMode.SURVIVAL);
+        assertTrue(firstWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
+
+        creative.setGameMode(GameMode.CREATIVE);
+        assertFalse(firstWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
+
+        PlayerMock survivor = server.addPlayer("Survivor");
+        survivor.setGameMode(GameMode.SURVIVAL);
+        server.getPluginManager().callEvent(
+                new PlayerJoinEvent(survivor, Component.empty()));
+        assertTrue(firstWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
+
+        WorldMock secondWorld = new WorldMock(new WorldCreator("time-pause-second"));
+        secondWorld.setGameRule(GameRules.ADVANCE_TIME, false);
+        server.addWorld(secondWorld);
+        server.getPluginManager().callEvent(new WorldLoadEvent(secondWorld));
+        assertTrue(secondWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
+
+        server.getPluginManager().callEvent(
+                new PlayerQuitEvent(survivor, Component.empty()));
+        assertFalse(firstWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
+        assertFalse(secondWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
+    }
+
+    @Test
+    void timePauseCanBeToggledFromCommandAndMenu() {
+        PlayerMock admin = server.addPlayer("Admin");
+        admin.setGameMode(GameMode.CREATIVE);
+        admin.setOp(true);
+        server.getPluginManager().callEvent(
+                new PlayerJoinEvent(admin, Component.empty()));
+
+        WorldMock firstWorld = server.addSimpleWorld("time-pause-toggle-first");
+        firstWorld.setGameRule(GameRules.ADVANCE_TIME, true);
+        server.getPluginManager().callEvent(new WorldLoadEvent(firstWorld));
+        assertFalse(firstWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
+
+        assertTrue(admin.performCommand(
+                "notapng-epic-server-menu:sigma time-pause off"));
+        assertFalse(plugin.getConfig().getBoolean("features.time-pause"));
+        assertTrue(firstWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
+
+        WorldMock secondWorld = server.addSimpleWorld("time-pause-toggle-second");
+        secondWorld.setGameRule(GameRules.ADVANCE_TIME, false);
+        server.getPluginManager().callEvent(new WorldLoadEvent(secondWorld));
+        assertTrue(secondWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
+
+        assertTrue(admin.performCommand("notapng-epic-server-menu:sigma"));
+        InventoryView view = admin.getOpenInventory();
+        assertEquals(Material.CLOCK,
+                view.getTopInventory().getItem(Feature.TIME_PAUSE.ordinal()).getType());
+        clickInventorySlot(view, Feature.TIME_PAUSE.ordinal());
+
+        assertTrue(plugin.getConfig().getBoolean("features.time-pause"));
+        assertFalse(firstWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
+        assertFalse(secondWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
     }
 
     @Test

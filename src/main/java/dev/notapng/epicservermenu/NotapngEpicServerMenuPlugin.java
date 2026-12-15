@@ -28,6 +28,7 @@ import dev.notapng.epicservermenu.listeners.CreeperExplosionListener;
 import dev.notapng.epicservermenu.listeners.EndermanGriefListener;
 import dev.notapng.epicservermenu.listeners.PlayerChatListener;
 import dev.notapng.epicservermenu.listeners.PlayerJoinListener;
+import dev.notapng.epicservermenu.listeners.TimePauseListener;
 import dev.notapng.epicservermenu.listeners.WorldGameRuleListener;
 
 public class NotapngEpicServerMenuPlugin extends JavaPlugin {
@@ -35,6 +36,7 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
     private static final String LEGACY_DATA_FOLDER = "AllInOnePlugin";
 
     private volatile String availableUpdateVersion;
+    private FeatureManager features;
     private TpsDisplayManager tpsDisplayManager;
 
     @Override
@@ -56,7 +58,7 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         registerCommand("jumpscare", new JumpscareCommand(this, boomDamageListener));
 
         // Umschaltbare Funktionen
-        FeatureManager features = new FeatureManager(this);
+        features = new FeatureManager(this);
         ChestPunchListener chestPunchListener = new ChestPunchListener(this, features);
         tpsDisplayManager = new TpsDisplayManager(this);
         registerCommand("sigma", new SigmaCommand(this, features, chestPunchListener, tpsDisplayManager));
@@ -74,6 +76,7 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(chestPunchListener, this);
         Bukkit.getPluginManager().registerEvents(new CreeperExplosionListener(features), this);
         Bukkit.getPluginManager().registerEvents(new EndermanGriefListener(features), this);
+        Bukkit.getPluginManager().registerEvents(new TimePauseListener(features), this);
         Bukkit.getPluginManager().registerEvents(new WorldGameRuleListener(features), this);
         features.applyConfiguredGameRules();
         tpsDisplayManager.restoreOnlinePlayers();
@@ -145,6 +148,9 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (features != null) {
+            features.restoreTimeAdvancement();
+        }
         if (tpsDisplayManager != null) {
             tpsDisplayManager.shutdown();
         }
