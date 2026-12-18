@@ -6,6 +6,8 @@ join-broadcast-message: "&6%player% hat den Server betreten!"
 
 # Statusmeldungen unterstützen &-Farbcodes sowie %feature%.
 messages:
+  # %features% listet nur aktivierte Serverfunktionen auf; leer lassen, um die Zeile auszublenden.
+  join-active-features: "&7Aktive Serverfunktionen: &a%features%"
   feature-enabled: "&7%feature% ist jetzt &aaktiviert&7."
   feature-disabled: "&7%feature% ist jetzt &cdeaktiviert&7."
   creeper-damage-enabled: "&7Creeper-Schaden ist jetzt &aaktiviert&7."

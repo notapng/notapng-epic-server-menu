@@ -7,9 +7,12 @@ import dev.notapng.epicservermenu.features.FeatureManager;
 import dev.notapng.epicservermenu.messages.ConfiguredMessages;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Keyed;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -37,24 +40,35 @@ public class PlayerJoinListener implements Listener {
 
         String customMessage;
         String broadcastMessage;
+        String enabledFeatures;
         synchronized (plugin.getConfig()) {
             customMessage = plugin.getConfig().getString("join-message");
             broadcastMessage = plugin.getConfig().getString(
                     "join-broadcast-message", "&6%player% hat den Server betreten!");
+            enabledFeatures = Arrays.stream(Feature.values())
+                    .filter(features::isEnabled)
+                    .map(Feature::displayName)
+                    .collect(Collectors.joining(", "));
         }
-        if (customMessage != null && !customMessage.isEmpty()) {
-            player.sendMessage(ConfiguredMessages.component(
-                    plugin, "join-message", "&aWillkommen, %player%!", Map.of("player", player.getName())));
-        } else {
-            player.sendMessage(ConfiguredMessages.component(
-                    plugin, "join-message", "&eWillkommen auf dem Server, %player%!",
-                    Map.of("player", player.getName())));
+        Map<String, String> playerPlaceholder = Map.of("player", player.getName());
+        Component welcome = customMessage == null || customMessage.isEmpty()
+                ? ConfiguredMessages.component(plugin, "join-message",
+                        "&eWillkommen auf dem Server, %player%!", playerPlaceholder)
+                : ConfiguredMessages.component(plugin, "join-message",
+                        "&aWillkommen, %player%!", playerPlaceholder);
+        if (!enabledFeatures.isEmpty()) {
+            Component featureSummary = ConfiguredMessages.component(plugin, "messages.join-active-features",
+                    "&7Aktive Serverfunktionen: &a%features%", Map.of("features", enabledFeatures));
+            if (!featureSummary.equals(Component.empty())) {
+                welcome = Component.empty().append(welcome).append(Component.newline()).append(featureSummary);
+            }
         }
+        player.sendMessage(welcome);
 
         event.joinMessage(broadcastMessage == null || broadcastMessage.isEmpty()
                 ? null
                 : ConfiguredMessages.component(plugin, "join-broadcast-message",
-                        "&6%player% hat den Server betreten!", Map.of("player", player.getName())));
+                        "&6%player% hat den Server betreten!", playerPlaceholder));
 
         String latestVersion = plugin.getAvailableUpdateVersion();
         if (player.isOp() && latestVersion != null) {

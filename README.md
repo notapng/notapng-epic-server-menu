@@ -110,6 +110,10 @@ für alle Spieler (`join-broadcast-message`) und die Statusmeldungen unter `mess
 Meldungen unterstützen `&`-Farbcodes; `%player%` steht für den Spielernamen und `%feature%`
 für den Namen der umgeschalteten Funktion.
 
+Die persönliche Begrüßung listet nur die aktuell aktivierten Serverfunktionen auf.
+`messages.join-active-features` steuert den Text; `%features%` wird durch die Liste ersetzt.
+Ohne aktive Funktionen oder bei leerem Text entfällt die Zeile.
+
 Die Update-Prüfung lässt sich mit `update-check.enabled: false` deaktivieren. Die Hinweise bei
 verfügbaren Updates sind ebenfalls konfigurierbar; `%latest%`, `%current%` und `%url%` werden
 durch die verfügbare, installierte Version und den Release-Link ersetzt. Operatoren erhalten

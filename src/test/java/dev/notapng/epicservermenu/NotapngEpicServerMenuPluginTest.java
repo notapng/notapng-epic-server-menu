@@ -118,19 +118,42 @@ class NotapngEpicServerMenuPluginTest {
         clearMessages(player);
         plugin.getConfig().set("join-message", "&bWelcome, %player%!");
         plugin.getConfig().set("join-broadcast-message", "&d%player% joined!");
+        plugin.getConfig().set("messages.join-active-features", "&eEnabled: %features%");
+        for (Feature feature : Feature.values()) {
+            plugin.getConfig().set("features." + feature.id(),
+                    feature == Feature.NO_ENDERMAN_GRIEF || feature == Feature.KEEP_INVENTORY);
+        }
 
         PlayerJoinEvent event = new PlayerJoinEvent(player, Component.text("Visitor joined the game"));
         server.getPluginManager().callEvent(event);
 
         assertEquals(Component.text("Visitor joined!", NamedTextColor.LIGHT_PURPLE), event.joinMessage());
-        assertEquals(Component.text("Welcome, Visitor!", NamedTextColor.AQUA),
+        assertEquals(Component.empty()
+                        .append(Component.text("Welcome, Visitor!", NamedTextColor.AQUA))
+                        .append(Component.newline())
+                        .append(Component.text("Enabled: NoEndermanGrief, KeepInventory", NamedTextColor.YELLOW)),
                 player.nextComponentMessage());
+        assertNull(player.nextComponentMessage());
+    }
+
+    @Test
+    void welcomeOmitsFeatureSummaryWhenNoFeaturesAreEnabled() {
+        for (Feature feature : Feature.values()) {
+            plugin.getConfig().set("features." + feature.id(), false);
+        }
+        PlayerMock player = server.addPlayer("Visitor");
+        clearMessages(player);
+
+        server.getPluginManager().callEvent(new PlayerJoinEvent(player, Component.empty()));
+
+        assertEquals(Component.text("Willkommen, Visitor!", NamedTextColor.GREEN), player.nextComponentMessage());
         assertNull(player.nextComponentMessage());
     }
 
     @Test
     void updateNoticeIsSentOnlyToOpsOnEveryJoin() {
         plugin.setAvailableUpdateVersion("1.0.5");
+        plugin.getConfig().set("messages.join-active-features", "");
         plugin.getConfig().set("update-check.operator-join-message",
                 "&eUpdate %latest%, current %current%, %url%");
         PlayerMock admin = server.addPlayer("Admin");
