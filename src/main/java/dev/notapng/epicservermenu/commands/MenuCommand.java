@@ -1,8 +1,6 @@
 package dev.notapng.epicservermenu.commands;
 
-import dev.notapng.epicservermenu.features.PlayerMenu;
-import dev.notapng.epicservermenu.features.TpsDisplayManager;
-import dev.notapng.epicservermenu.listeners.ChestPunchListener;
+import dev.notapng.epicservermenu.features.MenuService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.Command;
@@ -12,12 +10,10 @@ import org.bukkit.entity.Player;
 
 public class MenuCommand implements CommandExecutor {
 
-    private final ChestPunchListener chestPunch;
-    private final TpsDisplayManager tpsDisplayManager;
+    private final MenuService menus;
 
-    public MenuCommand(ChestPunchListener chestPunch, TpsDisplayManager tpsDisplayManager) {
-        this.chestPunch = chestPunch;
-        this.tpsDisplayManager = tpsDisplayManager;
+    public MenuCommand(MenuService menus) {
+        this.menus = menus;
     }
 
     @Override
@@ -30,9 +26,7 @@ public class MenuCommand implements CommandExecutor {
             return false;
         }
 
-        player.openInventory(new PlayerMenu(player.getUniqueId(),
-                chestPunch.isEnabledFor(player), chestPunch.isSoundEnabledFor(player),
-                tpsDisplayManager.isEnabledFor(player), tpsDisplayManager.modeFor(player)).getInventory());
+        menus.openPersonalMenu(player);
         return true;
     }
 }

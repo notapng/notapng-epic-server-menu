@@ -14,16 +14,11 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class PlayerMenuListener implements Listener {
 
     private final JavaPlugin plugin;
-    private final ChestPunchListener chestPunch;
-    private final TpsDisplayManager tpsDisplayManager;
+    private final MenuService menus;
 
-    public PlayerMenuListener(
-            JavaPlugin plugin,
-            ChestPunchListener chestPunch,
-            TpsDisplayManager tpsDisplayManager) {
+    public PlayerMenuListener(JavaPlugin plugin, MenuService menus) {
         this.plugin = plugin;
-        this.chestPunch = chestPunch;
-        this.tpsDisplayManager = tpsDisplayManager;
+        this.menus = menus;
     }
 
     @EventHandler
@@ -38,48 +33,71 @@ public class PlayerMenuListener implements Listener {
             return;
         }
 
-        if (event.getSlot() == PlayerMenu.TPS_DISPLAY_SLOT) {
-            if (event.getClick() == ClickType.LEFT) {
-                boolean enabled = tpsDisplayManager.toggleFor(player);
-                render(menu, player);
-                String key = enabled ? "personal-tps-enabled" : "personal-tps-disabled";
+        int slot = event.getSlot();
+        if (slot == PlayerMenu.CLOSE_SLOT) {
+            menus.sounds().click(player);
+            menus.close(player);
+            return;
+        }
+        if (slot == PlayerMenu.BACK_SLOT && menu.canOpenServerMenu()) {
+            menus.sounds().page(player);
+            menus.switchTo(player, true);
+            return;
+        }
+
+        PlayerMenu.Setting setting = PlayerMenu.settingAt(slot);
+        if (setting == null) {
+            return;
+        }
+        ChestPunchListener chestPunch = menus.chestPunch();
+        TpsDisplayManager tpsDisplayManager = menus.tpsDisplayManager();
+        switch (setting) {
+            case TPS_DISPLAY -> {
+                if (event.getClick() == ClickType.LEFT) {
+                    boolean enabled = tpsDisplayManager.toggleFor(player);
+                    refresh(menu, player, enabled);
+                    String key = enabled ? "personal-tps-enabled" : "personal-tps-disabled";
+                    String fallback = enabled
+                            ? "&7Die TPS-Anzeige ist jetzt &aan&7."
+                            : "&7Die TPS-Anzeige ist jetzt &caus&7.";
+                    player.sendMessage(ConfiguredMessages.component(
+                            plugin, "messages." + key, fallback, Map.of()));
+                } else if (event.getClick() == ClickType.RIGHT) {
+                    TpsDisplayMode mode = tpsDisplayManager.cycleModeFor(player);
+                    menus.renderPersonalMenu(menu, player);
+                    menus.sounds().click(player);
+                    player.sendMessage(ConfiguredMessages.component(
+                            plugin, "messages.personal-tps-mode",
+                            "&7Die TPS-Anzeige nutzt jetzt den Modus &b%mode%&7.",
+                            Map.of("mode", mode.label())));
+                }
+            }
+            case CHEST_PUNCH -> {
+                boolean enabled = chestPunch.toggleFor(player);
+                refresh(menu, player, enabled);
+                String key = enabled ? "personal-chest-punch-enabled" : "personal-chest-punch-disabled";
                 String fallback = enabled
-                        ? "&7Die TPS-Anzeige ist jetzt &aan&7."
-                        : "&7Die TPS-Anzeige ist jetzt &caus&7.";
+                        ? "&7ChestPunch ist für dich jetzt &aan&7."
+                        : "&7ChestPunch ist für dich jetzt &caus&7.";
                 player.sendMessage(ConfiguredMessages.component(
                         plugin, "messages." + key, fallback, Map.of()));
-            } else if (event.getClick() == ClickType.RIGHT) {
-                TpsDisplayMode mode = tpsDisplayManager.cycleModeFor(player);
-                render(menu, player);
-                player.sendMessage(ConfiguredMessages.component(
-                        plugin, "messages.personal-tps-mode",
-                        "&7Die TPS-Anzeige nutzt jetzt den Modus &b%mode%&7.",
-                        Map.of("mode", mode.label())));
             }
-        } else if (event.getSlot() == PlayerMenu.CHEST_PUNCH_SLOT) {
-            boolean enabled = chestPunch.toggleFor(player);
-            render(menu, player);
-            String key = enabled ? "personal-chest-punch-enabled" : "personal-chest-punch-disabled";
-            String fallback = enabled
-                    ? "&7ChestPunch ist für dich jetzt &aan&7."
-                    : "&7ChestPunch ist für dich jetzt &caus&7.";
-            player.sendMessage(ConfiguredMessages.component(
-                    plugin, "messages." + key, fallback, Map.of()));
-        } else if (event.getSlot() == PlayerMenu.SOUND_SLOT) {
-            boolean enabled = chestPunch.toggleSoundFor(player);
-            render(menu, player);
-            String key = enabled ? "personal-sound-enabled" : "personal-sound-disabled";
-            String fallback = enabled
-                    ? "&7Der ChestPunch-Sound ist für dich jetzt &aan&7."
-                    : "&7Der ChestPunch-Sound ist für dich jetzt &caus&7.";
-            player.sendMessage(ConfiguredMessages.component(
-                    plugin, "messages." + key, fallback, Map.of()));
+            case SOUND -> {
+                boolean enabled = chestPunch.toggleSoundFor(player);
+                refresh(menu, player, enabled);
+                String key = enabled ? "personal-sound-enabled" : "personal-sound-disabled";
+                String fallback = enabled
+                        ? "&7Der ChestPunch-Sound ist für dich jetzt &aan&7."
+                        : "&7Der ChestPunch-Sound ist für dich jetzt &caus&7.";
+                player.sendMessage(ConfiguredMessages.component(
+                        plugin, "messages." + key, fallback, Map.of()));
+            }
         }
     }
 
-    private void render(PlayerMenu menu, Player player) {
-        menu.render(chestPunch.isEnabledFor(player), chestPunch.isSoundEnabledFor(player),
-                tpsDisplayManager.isEnabledFor(player), tpsDisplayManager.modeFor(player));
+    private void refresh(PlayerMenu menu, Player player, boolean enabled) {
+        menus.renderPersonalMenu(menu, player);
+        menus.sounds().toggle(player, enabled);
     }
 
     @EventHandler

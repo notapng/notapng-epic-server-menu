@@ -375,8 +375,32 @@ class NotapngEpicServerMenuPluginTest {
         admin.setOp(true);
 
         assertTrue(admin.performCommand("notapng-epic-server-menu:sigma"));
-        assertEquals(Component.text("Servermenü", NamedTextColor.DARK_PURPLE),
-                admin.getOpenInventory().title());
+        assertEquals(SigmaMenu.TITLE, admin.getOpenInventory().title());
+        assertEquals(SigmaMenu.ROWS * 9, admin.getOpenInventory().getTopInventory().getSize());
+    }
+
+    @Test
+    void sigmaMenuStatusLampsToggleAndNavigateToPersonalMenu() {
+        PlayerMock admin = server.addPlayer("Admin");
+        admin.setOp(true);
+        assertTrue(admin.performCommand("notapng-epic-server-menu:sigma"));
+        InventoryView view = admin.getOpenInventory();
+        int lamp = SigmaMenu.lampSlotOf(Feature.NO_ENDERMAN_GRIEF);
+        assertEquals(Material.LIME_DYE, view.getTopInventory().getItem(lamp).getType());
+
+        clickInventorySlot(view, lamp);
+        assertFalse(plugin.getConfig().getBoolean("features.no-enderman-grief"));
+        assertEquals(Material.RED_DYE, view.getTopInventory().getItem(lamp).getType());
+
+        clickInventorySlot(view, SigmaMenu.PERSONAL_SLOT);
+        server.getScheduler().performOneTick();
+        PlayerMenu personal = assertInstanceOf(
+                PlayerMenu.class, admin.getOpenInventory().getTopInventory().getHolder(false));
+        assertTrue(personal.canOpenServerMenu());
+
+        clickInventorySlot(admin.getOpenInventory(), PlayerMenu.BACK_SLOT);
+        server.getScheduler().performOneTick();
+        assertInstanceOf(SigmaMenu.class, admin.getOpenInventory().getTopInventory().getHolder(false));
     }
 
     @Test
@@ -394,52 +418,52 @@ class NotapngEpicServerMenuPluginTest {
         assertTrue(admin.performCommand("notapng-epic-server-menu:sigma"));
         InventoryView view = admin.getOpenInventory();
         assertInstanceOf(SigmaMenu.class, view.getTopInventory().getHolder(false));
-        assertEquals(Material.CREEPER_HEAD, view.getTopInventory().getItem(Feature.NO_CREEPER_GRIEF.ordinal()).getType());
+        assertEquals(Material.CREEPER_HEAD, view.getTopInventory().getItem(SigmaMenu.slotOf(Feature.NO_CREEPER_GRIEF)).getType());
         assertEquals(Material.ENDERMAN_SPAWN_EGG,
-                view.getTopInventory().getItem(Feature.NO_ENDERMAN_GRIEF.ordinal()).getType());
+                view.getTopInventory().getItem(SigmaMenu.slotOf(Feature.NO_ENDERMAN_GRIEF)).getType());
         assertEquals(Material.TOTEM_OF_UNDYING,
-                view.getTopInventory().getItem(Feature.KEEP_INVENTORY.ordinal()).getType());
+                view.getTopInventory().getItem(SigmaMenu.slotOf(Feature.KEEP_INVENTORY)).getType());
         assertEquals(Material.KNOWLEDGE_BOOK,
-                view.getTopInventory().getItem(Feature.FIRST_JOIN_RECIPES.ordinal()).getType());
+                view.getTopInventory().getItem(SigmaMenu.slotOf(Feature.FIRST_JOIN_RECIPES)).getType());
         assertEquals(Material.RECOVERY_COMPASS,
-                view.getTopInventory().getItem(Feature.TIME_PER_DAY.ordinal()).getType());
+                view.getTopInventory().getItem(SigmaMenu.slotOf(Feature.TIME_PER_DAY)).getType());
 
-        clickInventorySlot(view, Feature.NO_ENDERMAN_GRIEF.ordinal());
+        clickInventorySlot(view, SigmaMenu.slotOf(Feature.NO_ENDERMAN_GRIEF));
         assertFalse(plugin.getConfig().getBoolean("features.no-enderman-grief"));
-        clickInventorySlot(view, Feature.NO_ENDERMAN_GRIEF.ordinal());
+        clickInventorySlot(view, SigmaMenu.slotOf(Feature.NO_ENDERMAN_GRIEF));
         assertTrue(plugin.getConfig().getBoolean("features.no-enderman-grief"));
 
         InventoryClickEvent rightClick = new InventoryClickEvent(
-                view, InventoryType.SlotType.CONTAINER, Feature.NO_CREEPER_GRIEF.ordinal(),
+                view, InventoryType.SlotType.CONTAINER, SigmaMenu.slotOf(Feature.NO_CREEPER_GRIEF),
                 ClickType.RIGHT, InventoryAction.PICKUP_ALL);
         server.getPluginManager().callEvent(rightClick);
         assertTrue(rightClick.isCancelled());
         assertFalse(plugin.getConfig().getBoolean("features.no-creeper-grief-damage"));
 
         rightClick = new InventoryClickEvent(
-                view, InventoryType.SlotType.CONTAINER, Feature.NO_CREEPER_GRIEF.ordinal(),
+                view, InventoryType.SlotType.CONTAINER, SigmaMenu.slotOf(Feature.NO_CREEPER_GRIEF),
                 ClickType.RIGHT, InventoryAction.PICKUP_ALL);
         server.getPluginManager().callEvent(rightClick);
         assertTrue(plugin.getConfig().getBoolean("features.no-creeper-grief-damage"));
 
-        InventoryClickEvent click = clickInventorySlot(view, Feature.NO_CREEPER_GRIEF.ordinal());
+        InventoryClickEvent click = clickInventorySlot(view, SigmaMenu.slotOf(Feature.NO_CREEPER_GRIEF));
         assertTrue(click.isCancelled());
         assertFalse(plugin.getConfig().getBoolean("features.no-creeper-grief"));
         assertTrue(plugin.getConfig().getBoolean("features.chest-punch"));
 
-        clickInventorySlot(view, Feature.NO_CREEPER_GRIEF.ordinal());
+        clickInventorySlot(view, SigmaMenu.slotOf(Feature.NO_CREEPER_GRIEF));
         assertTrue(plugin.getConfig().getBoolean("features.no-creeper-grief"));
 
-        clickInventorySlot(view, Feature.FIRST_JOIN_RECIPES.ordinal());
+        clickInventorySlot(view, SigmaMenu.slotOf(Feature.FIRST_JOIN_RECIPES));
         assertTrue(plugin.getConfig().getBoolean("features.first-join-recipes"));
         assertTrue(admin.performCommand("notapng-epic-server-menu:sigma first-join-recipes on"));
         assertTrue(plugin.getConfig().getBoolean("features.first-join-recipes"));
-        clickInventorySlot(view, Feature.FIRST_JOIN_RECIPES.ordinal());
+        clickInventorySlot(view, SigmaMenu.slotOf(Feature.FIRST_JOIN_RECIPES));
         assertFalse(plugin.getConfig().getBoolean("features.first-join-recipes"));
 
-        clickInventorySlot(view, Feature.TIME_PER_DAY.ordinal());
+        clickInventorySlot(view, SigmaMenu.slotOf(Feature.TIME_PER_DAY));
         assertTrue(plugin.getConfig().getBoolean("features.time-per-day"));
-        clickInventorySlot(view, Feature.TIME_PER_DAY.ordinal());
+        clickInventorySlot(view, SigmaMenu.slotOf(Feature.TIME_PER_DAY));
         assertFalse(plugin.getConfig().getBoolean("features.time-per-day"));
     }
 
@@ -464,7 +488,7 @@ class NotapngEpicServerMenuPluginTest {
 
         assertTrue(admin.performCommand("notapng-epic-server-menu:sigma"));
         InventoryView view = admin.getOpenInventory();
-        clickInventorySlot(view, Feature.KEEP_INVENTORY.ordinal());
+        clickInventorySlot(view, SigmaMenu.slotOf(Feature.KEEP_INVENTORY));
         assertTrue(plugin.getConfig().getBoolean("features.keep-inventory"));
         assertTrue(firstWorld.getGameRuleValue(GameRules.KEEP_INVENTORY));
         assertTrue(secondWorld.getGameRuleValue(GameRules.KEEP_INVENTORY));
@@ -570,8 +594,8 @@ class NotapngEpicServerMenuPluginTest {
         assertTrue(admin.performCommand("notapng-epic-server-menu:sigma"));
         InventoryView view = admin.getOpenInventory();
         assertEquals(Material.CLOCK,
-                view.getTopInventory().getItem(Feature.TIME_PAUSE.ordinal()).getType());
-        clickInventorySlot(view, Feature.TIME_PAUSE.ordinal());
+                view.getTopInventory().getItem(SigmaMenu.slotOf(Feature.TIME_PAUSE)).getType());
+        clickInventorySlot(view, SigmaMenu.slotOf(Feature.TIME_PAUSE));
 
         assertTrue(plugin.getConfig().getBoolean("features.time-pause"));
         assertFalse(firstWorld.getGameRuleValue(GameRules.ADVANCE_TIME));

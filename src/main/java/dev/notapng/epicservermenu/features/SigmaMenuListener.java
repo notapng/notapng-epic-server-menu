@@ -13,11 +13,11 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class SigmaMenuListener implements Listener {
 
     private final JavaPlugin plugin;
-    private final FeatureManager features;
+    private final MenuService menus;
 
-    public SigmaMenuListener(JavaPlugin plugin, FeatureManager features) {
+    public SigmaMenuListener(JavaPlugin plugin, MenuService menus) {
         this.plugin = plugin;
-        this.features = features;
+        this.menus = menus;
     }
 
     @EventHandler
@@ -31,7 +31,19 @@ public class SigmaMenuListener implements Listener {
             return;
         }
 
-        Feature feature = menu.featureAt(event.getSlot());
+        int slot = event.getSlot();
+        if (slot == SigmaMenu.CLOSE_SLOT) {
+            menus.sounds().click(player);
+            menus.close(player);
+            return;
+        }
+        if (slot == SigmaMenu.PERSONAL_SLOT) {
+            menus.sounds().page(player);
+            menus.switchTo(player, false);
+            return;
+        }
+
+        Feature feature = menu.featureAt(slot);
         if (feature == null) {
             return;
         }
@@ -40,9 +52,11 @@ public class SigmaMenuListener implements Listener {
             return;
         }
 
+        FeatureManager features = menus.features();
         if (feature == Feature.NO_CREEPER_GRIEF && event.isRightClick()) {
             boolean damageEnabled = features.toggleCreeperDamage();
             menu.render();
+            menus.sounds().toggle(player, damageEnabled);
             String key = damageEnabled ? "creeper-damage-enabled" : "creeper-damage-disabled";
             String fallback = damageEnabled
                     ? "&7Creeper-Schaden ist jetzt &aaktiviert&7."
@@ -54,6 +68,7 @@ public class SigmaMenuListener implements Listener {
 
         boolean enabled = features.toggle(feature);
         menu.render();
+        menus.sounds().toggle(player, enabled);
         player.sendMessage(SigmaCommand.stateMessage(plugin, feature, enabled));
     }
 

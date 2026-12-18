@@ -41,6 +41,19 @@ features:
   first-join-recipes: false
   trial-omen: true
 
+# Design von /sigma und /menu.
+menu:
+  # Klick- und Umschalt-Sounds in den Menüs.
+  sounds: true
+  nexo:
+    # Mit Nexo bekommen die Menüs eigene Hintergrundtexturen. Ohne Nexo oder bis die
+    # Glyphs geladen sind, wird das Standarddesign mit Glasrahmen genutzt.
+    textures: true
+    # Glyphs und Texturen automatisch in plugins/Nexo anlegen und aktuell halten.
+    # Danach einmal /nexo reload all ausführen. Für eigene Texturen auf false setzen
+    # und die Dateien unter denselben Pfaden ersetzen.
+    install-assets: true
+
 # Tägliches Spielzeitlimit. Die Funktion bleibt bis zur Aktivierung über
 # /sigma time-per-day oder features.time-per-day wirkungslos.
 time-per-day:

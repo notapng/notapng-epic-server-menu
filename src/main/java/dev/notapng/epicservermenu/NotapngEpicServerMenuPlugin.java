@@ -1,14 +1,22 @@
 package dev.notapng.epicservermenu;
 
 import de.ayont.lpc.LPC;
+import dev.notapng.epicservermenu.features.MenuService;
+import dev.notapng.epicservermenu.features.PlayerMenu;
+import dev.notapng.epicservermenu.features.SigmaMenu;
+import dev.notapng.epicservermenu.gui.NexoMenuAssets;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabCompleter;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import dev.notapng.epicservermenu.commands.BoomCommand;
 import dev.notapng.epicservermenu.commands.ChestPunchCommand;
@@ -35,7 +43,6 @@ import dev.notapng.epicservermenu.listeners.BoomDamageListener;
 import dev.notapng.epicservermenu.listeners.ChestPunchListener;
 import dev.notapng.epicservermenu.listeners.CreeperExplosionListener;
 import dev.notapng.epicservermenu.listeners.EndermanGriefListener;
-import dev.notapng.epicservermenu.listeners.PlayerChatListener;
 import dev.notapng.epicservermenu.listeners.PlayerJoinListener;
 import dev.notapng.epicservermenu.listeners.TimePauseListener;
 import dev.notapng.epicservermenu.listeners.WorldGameRuleListener;
@@ -74,8 +81,10 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         timePerDayManager.load();
         ChestPunchListener chestPunchListener = new ChestPunchListener(this, features);
         tpsDisplayManager = new TpsDisplayManager(this);
-        registerCommand("sigma", new SigmaCommand(this, features, chestPunchListener, tpsDisplayManager));
-        registerCommand("menu", new MenuCommand(chestPunchListener, tpsDisplayManager));
+        MenuService menus = new MenuService(this, features, chestPunchListener, tpsDisplayManager);
+        installNexoMenuAssets();
+        registerCommand("sigma", new SigmaCommand(this, menus));
+        registerCommand("menu", new MenuCommand(menus));
         registerCommand("chestpunch", new ChestPunchCommand(this, features, chestPunchListener));
         registerCommand("tpd", new TimePerDayCommand(timePerDayManager));
         registerCommand("tpdadmin", new TimePerDayAdminCommand(this, timePerDayManager));
@@ -84,12 +93,10 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         // Event-Listener registrieren
         Bukkit.getPluginManager().registerEvents(new PlayerJoinListener(this, features), this);
         Bukkit.getPluginManager().registerEvents(new BlockBreakListener(), this);
-        Bukkit.getPluginManager().registerEvents(new PlayerChatListener(this), this);
         LPC.register(this);
-        Bukkit.getPluginManager().registerEvents(new SigmaMenuListener(this, features), this);
+        Bukkit.getPluginManager().registerEvents(new SigmaMenuListener(this, menus), this);
         Bukkit.getPluginManager().registerEvents(tpsDisplayManager, this);
-        Bukkit.getPluginManager().registerEvents(
-                new PlayerMenuListener(this, chestPunchListener, tpsDisplayManager), this);
+        Bukkit.getPluginManager().registerEvents(new PlayerMenuListener(this, menus), this);
         Bukkit.getPluginManager().registerEvents(chestPunchListener, this);
         Bukkit.getPluginManager().registerEvents(new CreeperExplosionListener(features), this);
         Bukkit.getPluginManager().registerEvents(new EndermanGriefListener(features), this);
@@ -161,6 +168,30 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         } catch (IOException exception) {
             throw new IllegalStateException(
                     "Could not migrate plugin data from " + legacyDataFolder + " to " + dataFolder, exception);
+        }
+    }
+
+    private void installNexoMenuAssets() {
+        Plugin nexo = getServer().getPluginManager().getPlugin("Nexo");
+        if (nexo == null) {
+            return;
+        }
+        boolean install;
+        synchronized (getConfig()) {
+            install = getConfig().getBoolean("menu.nexo.textures", true)
+                    && getConfig().getBoolean("menu.nexo.install-assets", true);
+        }
+        if (!install) {
+            return;
+        }
+        try {
+            if (NexoMenuAssets.install(nexo.getDataFolder().toPath(),
+                    List.of(SigmaMenu.TEXTURE, PlayerMenu.TEXTURE))) {
+                getLogger().info("Nexo-Menütexturen wurden installiert oder aktualisiert. "
+                        + "Lade sie mit /nexo reload all oder einem Neustart.");
+            }
+        } catch (IOException | UncheckedIOException exception) {
+            getLogger().log(Level.WARNING, "Nexo-Menütexturen konnten nicht installiert werden.", exception);
         }
     }
 

@@ -37,6 +37,17 @@ Die Moderator-Befehle benötigen die Berechtigung `notapng-epic-server-menu.mod`
 
 Im persönlichen `/menu` schaltet ein Linksklick auf die TPS-Anzeige den ausgewählten Ausgabemodus ein oder aus. Ein Rechtsklick wechselt zwischen Tablist, Actionbar und Bossbar. Angezeigt werden TPS und MSPT; Actionbar und Bossbar zeigen zusätzlich den Ping. Die Auswahl wird pro Spieler gespeichert.
 
+### Menü-Design und Nexo-Texturen
+
+Beide Menüs zeigen unter jeder Funktion ein Status-Lämpchen (grün/rot), das wie das Symbol darüber umschaltet. Unten gibt es einen Schließen-Button. Im Servermenü öffnet der Spielerkopf das persönliche Menü; berechtigte Spieler kommen von dort mit dem Nether-Stern zurück. Klicks spielen Sounds ab (`menu.sounds`).
+
+Ohne Nexo nutzen die Menüs einen Glasrahmen. Ist [Nexo](https://nexomc.com) installiert, legt das Plugin beim Start folgende Dateien an:
+
+- `plugins/Nexo/glyphs/notapng-epic-server-menu.yml`
+- Texturen unter `plugins/Nexo/pack/assets/notapng/textures/gui/`
+
+Nach der ersten Installation oder einem Update meldet die Konsole, dass `/nexo reload all` nötig ist. Danach erscheinen die Menüs mit eigenem Hintergrund (Servermenü violett, persönliches Menü grün); Spieler brauchen dafür das Nexo-Ressourcenpaket. `menu.nexo.textures: false` schaltet die Texturen ab. Mit `menu.nexo.install-assets: false` überschreibt das Plugin die Dateien nicht mehr, sodass du eigene Texturen unter denselben Pfaden ablegen kannst.
+
 ## LPC-Chatformatierung
 
 LPC 4.4.0 ist in der Plugin-JAR enthalten. Installiere **LuckPerms**, um den Formatter unter
@@ -122,7 +133,6 @@ Zusätzliche Funktionen:
 
 - Anpassbare Begrüßungsnachricht beim Betreten des Servers; `%player%` wird durch den Spielernamen ersetzt.
 - Eine Nachricht im Chat und in der Konsole, wenn ein Diamanterzblock abgebaut wird.
-- Chatnachrichten werden mit dem Spielernamen in der Konsole protokolliert.
 - Beim Betreten wird zusätzlich eine Meldung an alle Spieler gesendet.
 - Bei jedem Serverstart prüft das Plugin asynchron das neueste stabile GitHub-Release.
   Ist es neuer als die installierte Version, meldet die Konsole die konfigurierten Update-Hinweise.

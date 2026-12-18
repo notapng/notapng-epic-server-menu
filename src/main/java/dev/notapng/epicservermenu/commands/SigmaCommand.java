@@ -2,10 +2,7 @@ package dev.notapng.epicservermenu.commands;
 
 import dev.notapng.epicservermenu.features.Feature;
 import dev.notapng.epicservermenu.features.FeatureManager;
-import dev.notapng.epicservermenu.features.PlayerMenu;
-import dev.notapng.epicservermenu.features.SigmaMenu;
-import dev.notapng.epicservermenu.features.TpsDisplayManager;
-import dev.notapng.epicservermenu.listeners.ChestPunchListener;
+import dev.notapng.epicservermenu.features.MenuService;
 import dev.notapng.epicservermenu.messages.ConfiguredMessages;
 import java.util.Map;
 import java.util.ArrayList;
@@ -25,18 +22,12 @@ public class SigmaCommand implements TabExecutor {
 
     private final JavaPlugin plugin;
     private final FeatureManager features;
-    private final ChestPunchListener chestPunch;
-    private final TpsDisplayManager tpsDisplayManager;
+    private final MenuService menus;
 
-    public SigmaCommand(
-            JavaPlugin plugin,
-            FeatureManager features,
-            ChestPunchListener chestPunch,
-            TpsDisplayManager tpsDisplayManager) {
+    public SigmaCommand(JavaPlugin plugin, MenuService menus) {
         this.plugin = plugin;
-        this.features = features;
-        this.chestPunch = chestPunch;
-        this.tpsDisplayManager = tpsDisplayManager;
+        this.features = menus.features();
+        this.menus = menus;
     }
 
     @Override
@@ -60,9 +51,7 @@ public class SigmaCommand implements TabExecutor {
             return false;
         }
         if (args.length == 0) {
-            player.openInventory(new PlayerMenu(player.getUniqueId(),
-                    chestPunch.isEnabledFor(player), chestPunch.isSoundEnabledFor(player),
-                    tpsDisplayManager.isEnabledFor(player), tpsDisplayManager.modeFor(player)).getInventory());
+            menus.openPersonalMenu(player);
         } else {
             player.sendMessage(Component.text("Dafür benötigst du die Berechtigung "
                     + PERMISSION + ".", NamedTextColor.RED));
@@ -72,7 +61,7 @@ public class SigmaCommand implements TabExecutor {
 
     private void showOverview(CommandSender sender) {
         if (sender instanceof Player player) {
-            player.openInventory(new SigmaMenu(features).getInventory());
+            menus.openServerMenu(player);
             return;
         }
         for (Feature feature : Feature.values()) {
