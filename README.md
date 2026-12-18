@@ -111,10 +111,13 @@ Im Projektverzeichnis ausführen:
 mvn clean package
 ```
 
+Unter Windows kannst du stattdessen `.\build.cmd` ausführen. Das Skript wechselt
+ins Projektverzeichnis und führt denselben Maven-Build inklusive Tests aus.
+
 Das Plugin-JAR wird hier erzeugt:
 
 ```text
-target/notapng-epic-server-menu-1.2.4.jar
+target/notapng-epic-server-menu-<Version>.jar
 ```
 
 Kopiere die JAR-Datei in den `plugins`-Ordner deines Paper- oder Folia-Servers und starte den Server.

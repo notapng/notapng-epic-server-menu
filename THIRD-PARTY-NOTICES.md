@@ -9,7 +9,7 @@ The imported TimePerDay core was adapted from this project under the following l
 ```text
 MIT License
 
-Copyright (c) 2026 n1of
+Copyright (c) 2026 notapng
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
