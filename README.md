@@ -14,7 +14,7 @@ Ein Plugin für **Paper 26.3 und Folia 26.3**. Entwickelt für **Java 25**.
 | `/kick <Spieler> <Grund>` | Entfernt einen Spieler mit Begründung vom Server. |
 | `/menu` | Öffnet dein persönliches Menü für ChestPunch, den ChestPunch-Sound und die TPS-Anzeige. |
 | `/lpc <help\|version\|reload\|mute\|unmute>` | Verwaltet den integrierten LuckPerms-Chatformatter. |
-| `/rank <add\|remove\|list>` | Verwaltet LuckPerms-Gruppen als OP oder über die Serverkonsole. |
+| `/rank <add\|remove\|list\|create>` | Verwaltet LuckPerms-Gruppen als OP oder über die Serverkonsole. |
 | `/tpd [time\|settings]` | Zeigt das TimePerDay-Profil oder schaltet die persönliche Actionbar-Anzeige der Restzeit um. |
 | `/tpdadmin <Befehl>` | Verwaltet TimePerDay-Limits, Levels, Whitelist und gespeicherte Zustände. |
 | `/tpddebug <Befehl>` | Löst nach expliziter Freigabe diagnostische TimePerDay-Ereignisse aus. |
@@ -64,6 +64,14 @@ Entferne die separate LPC-JAR beim Umstieg, damit nicht zwei Formatter parallel 
 - `/rank remove owner notapng` entfernt nur die direkte, dauerhafte und globale Zuweisung.
   Geerbte, befristete und kontextgebundene Zuweisungen bleiben bestehen.
 - `/rank list` zeigt alle LuckPerms-Gruppen; `/rank list notapng` zeigt die direkt zugewiesenen Gruppen.
+- `/rank create` legt die 69 Gruppen aus der Nexo-Variante des
+  [Rank Packs](https://builtbybit.com/resources/rank-pack-69-ranks-animated-vip.130579/) an und speichert
+  globale Präfixe mit Priorität `100`, z. B. `<glyph:rank_admin> ` für `admin`. Die Plus-Gruppen heißen
+  `vip_plus`, `svip_plus`, `uvip_plus` und `mvip_plus`. Abweichende vorhandene globale Präfixe mit
+  Priorität `100` werden gemeldet, aber nicht überschrieben. Der Befehl weist keine Gruppen oder
+  Berechtigungen zu. Für die Anzeige müssen Nexo und das passende Ressourcenpaket installiert sein,
+  und der Chatformatter muss Nexo-Glyphen auflösen können; der integrierte LPC-Formatter löst
+  `<glyph:…>` nicht direkt auf.
 - Tab vervollständigt Gruppennamen aus LuckPerms und Namen von Online-Spielern. LuckPerms
   bekannte Offline-Spieler kannst du mit ihrem Namen angeben. Der Befehl benötigt LuckPerms,
   ist aber unabhängig vom integrierten LPC-Chatformatter.

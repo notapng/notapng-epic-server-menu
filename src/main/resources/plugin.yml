@@ -59,7 +59,7 @@ commands:
     usage: /lpc <reload|version|help|mute|unmute>
   rank:
     description: Verwaltet LuckPerms-Gruppen.
-    usage: /rank <add|remove|list>
+    usage: /rank <add|remove|list|create>
     permission: notapng-epic-server-menu.rank
 permissions:
   notapng-epic-server-menu.rank:

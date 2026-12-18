@@ -24,13 +24,15 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class RankCommand implements TabExecutor {
     private static final String PERMISSION = "notapng-epic-server-menu.rank";
     private static final String USAGE = "/rank add <Gruppe> <Spieler> | /rank remove <Gruppe> <Spieler>"
-            + " | /rank list [Spieler]";
-    private static final List<String> ACTIONS = List.of("add", "remove", "list");
+            + " | /rank list [Spieler] | /rank create";
+    private static final List<String> ACTIONS = List.of("add", "remove", "list", "create");
 
     private final JavaPlugin plugin;
+    private final RankPackImport rankPack;
 
     public RankCommand(JavaPlugin plugin) {
         this.plugin = plugin;
+        this.rankPack = new RankPackImport(plugin.getLogger());
     }
 
     @Override
@@ -41,7 +43,13 @@ public final class RankCommand implements TabExecutor {
         }
         String action = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
         boolean change = action.equals("add") || action.equals("remove");
-        if (change ? args.length != 3 : !action.equals("list") || args.length > 2) {
+        boolean valid = switch (action) {
+            case "add", "remove" -> args.length == 3;
+            case "list" -> args.length <= 2;
+            case "create" -> args.length == 1;
+            default -> false;
+        };
+        if (!valid) {
             sender.sendMessage(Component.text(USAGE, NamedTextColor.YELLOW));
             return true;
         }
@@ -50,7 +58,9 @@ public final class RankCommand implements TabExecutor {
             sender.sendMessage(error("LuckPerms ist nicht aktiv oder seine API ist nicht verfügbar."));
             return true;
         }
-        if (change) {
+        if (action.equals("create")) {
+            replyTo(sender, "Rank-Pack", rankPack.run(luckPerms, sender.getName()));
+        } else if (change) {
             Group group = luckPerms.getGroupManager().getGroup(args[1].toLowerCase(Locale.ROOT));
             if (group == null) {
                 sender.sendMessage(error("Unbekannte Gruppe: " + args[1] + ". Nutze /rank list."));
@@ -82,18 +92,21 @@ public final class RankCommand implements TabExecutor {
         Player online = plugin.getServer().getPlayerExact(name);
         var id = online == null ? users.lookupUniqueId(name)
                 : CompletableFuture.completedFuture(online.getUniqueId());
-        var reply = CommandTarget.createComponentReply(plugin, sender, null);
-        id.thenCompose(uuid -> uuid == null
+        replyTo(sender, name, id.thenCompose(uuid -> uuid == null
                 ? CompletableFuture.completedFuture(error("LuckPerms kennt keinen Spieler namens " + name + "."))
-                : users.loadUser(uuid).thenCompose(operation))
-                .whenComplete((message, failure) -> {
-                    if (failure != null) {
-                        plugin.getLogger().log(Level.WARNING, "/rank fehlgeschlagen für " + name, failure);
-                        reply.accept(error("LuckPerms-Vorgang fehlgeschlagen. Details stehen im Serverlog."));
-                    } else {
-                        reply.accept(message);
-                    }
-                });
+                : users.loadUser(uuid).thenCompose(operation)));
+    }
+
+    private void replyTo(CommandSender sender, String subject, CompletableFuture<Component> response) {
+        var reply = CommandTarget.createComponentReply(plugin, sender, null);
+        response.whenComplete((message, failure) -> {
+            if (failure != null) {
+                plugin.getLogger().log(Level.WARNING, "/rank fehlgeschlagen für " + subject, failure);
+                reply.accept(error("LuckPerms-Vorgang fehlgeschlagen. Details stehen im Serverlog."));
+            } else {
+                reply.accept(message);
+            }
+        });
     }
 
     private CompletableFuture<Component> changeGroup(LuckPerms luckPerms, User user, String playerName, String group,
