@@ -64,6 +64,10 @@ Entferne die separate LPC-JAR beim Umstieg, damit nicht zwei Formatter parallel 
 - `/rank remove owner notapng` entfernt nur die direkte, dauerhafte und globale Zuweisung.
   Geerbte, befristete und kontextgebundene Zuweisungen bleiben bestehen.
 - `/rank list` zeigt alle LuckPerms-Gruppen; `/rank list notapng` zeigt die direkt zugewiesenen Gruppen.
+  Mit Nexo und geladenem Rank-Pack zeigt der Befehl im Spiel das Glyph-Abzeichen neben dem
+  Gruppennamen. Er verwendet das Abzeichen aus dem globalen LuckPerms-Präfix, wenn es vorhanden
+  und verfügbar ist, sonst das passende `rank_<gruppe>`-Abzeichen aus dem Pack. Ohne verfügbares
+  Abzeichen und in der Konsole bleibt der Gruppenname als Text sichtbar.
 - `/rank create` legt die 69 Gruppen aus der Nexo-Variante des
   [Rank Packs](https://builtbybit.com/resources/rank-pack-69-ranks-animated-vip.130579/) an und speichert
   globale Präfixe mit Priorität `100`, z. B. `<glyph:rank_admin> ` für `admin`. Die Plus-Gruppen heißen

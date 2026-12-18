@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
@@ -59,7 +60,7 @@ public final class RankCommand implements TabExecutor {
             return true;
         }
         if (action.equals("create")) {
-            replyTo(sender, "Rank-Pack", rankPack.run(luckPerms, sender.getName()));
+            replyTo(sender, "Rank-Pack", rankPack.run(luckPerms, sender.getName()).thenApply(message -> () -> message));
         } else if (change) {
             Group group = luckPerms.getGroupManager().getGroup(args[1].toLowerCase(Locale.ROOT));
             if (group == null) {
@@ -69,40 +70,45 @@ public final class RankCommand implements TabExecutor {
             String issuer = sender.getName();
             String playerName = args[2];
             withUser(sender, luckPerms.getUserManager(), playerName, user -> changeGroup(
-                    luckPerms, user, playerName, group.getName(), action.equals("add"), issuer));
+                    luckPerms, user, playerName, group.getName(), action.equals("add"), issuer)
+                    .thenApply(message -> () -> message));
         } else if (args.length == 1) {
-            sender.sendMessage(groupList("Verfügbare Gruppen: ", groupNames(luckPerms).sorted().toList()));
+            sender.sendMessage(RankList.render(plugin, sender, luckPerms.getGroupManager(),
+                    "Verfügbare Gruppen: ", groupNames(luckPerms).sorted().toList()));
         } else {
             String playerName = args[1];
-            withUser(sender, luckPerms.getUserManager(), playerName, user -> CompletableFuture.completedFuture(
-                    groupList("Direkte Gruppen von " + playerName + ": ", user.data().toCollection().stream()
-                            .filter(NodeType.INHERITANCE::matches)
-                            .map(NodeType.INHERITANCE::cast)
-                            .filter(node -> node.getValue() && !node.hasExpired())
-                            .map(InheritanceNode::getGroupName)
-                            .distinct()
-                            .sorted()
-                            .toList())));
+            withUser(sender, luckPerms.getUserManager(), playerName, user -> {
+                List<String> names = user.data().toCollection().stream()
+                        .filter(NodeType.INHERITANCE::matches)
+                        .map(NodeType.INHERITANCE::cast)
+                        .filter(node -> node.getValue() && !node.hasExpired())
+                        .map(InheritanceNode::getGroupName)
+                        .distinct()
+                        .sorted()
+                        .toList();
+                return CompletableFuture.completedFuture(() -> RankList.render(
+                        plugin, sender, luckPerms.getGroupManager(), "Direkte Gruppen von " + playerName + ": ", names));
+            });
         }
         return true;
     }
 
     private void withUser(CommandSender sender, UserManager users, String name,
-            Function<User, CompletableFuture<Component>> operation) {
+            Function<User, CompletableFuture<Supplier<Component>>> operation) {
         Player online = plugin.getServer().getPlayerExact(name);
         var id = online == null ? users.lookupUniqueId(name)
                 : CompletableFuture.completedFuture(online.getUniqueId());
         replyTo(sender, name, id.thenCompose(uuid -> uuid == null
-                ? CompletableFuture.completedFuture(error("LuckPerms kennt keinen Spieler namens " + name + "."))
+                ? CompletableFuture.completedFuture(() -> error("LuckPerms kennt keinen Spieler namens " + name + "."))
                 : users.loadUser(uuid).thenCompose(operation)));
     }
 
-    private void replyTo(CommandSender sender, String subject, CompletableFuture<Component> response) {
-        var reply = CommandTarget.createComponentReply(plugin, sender, null);
+    private void replyTo(CommandSender sender, String subject, CompletableFuture<Supplier<Component>> response) {
+        var reply = CommandTarget.createDeferredComponentReply(plugin, sender, null);
         response.whenComplete((message, failure) -> {
             if (failure != null) {
                 plugin.getLogger().log(Level.WARNING, "/rank fehlgeschlagen für " + subject, failure);
-                reply.accept(error("LuckPerms-Vorgang fehlgeschlagen. Details stehen im Serverlog."));
+                reply.accept(() -> error("LuckPerms-Vorgang fehlgeschlagen. Details stehen im Serverlog."));
             } else {
                 reply.accept(message);
             }
@@ -173,10 +179,6 @@ public final class RankCommand implements TabExecutor {
     private static List<String> matching(Stream<String> names, String input) {
         String prefix = input.toLowerCase(Locale.ROOT);
         return names.filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix)).sorted().toList();
-    }
-
-    private static Component groupList(String label, List<String> names) {
-        return Component.text(label + (names.isEmpty() ? "keine" : String.join(", ", names)), NamedTextColor.GRAY);
     }
 
     private static Component error(String message) {

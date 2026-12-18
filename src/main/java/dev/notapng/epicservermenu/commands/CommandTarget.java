@@ -1,6 +1,7 @@
 package dev.notapng.epicservermenu.commands;
 
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -41,20 +42,26 @@ final class CommandTarget {
 
     static Consumer<Component> createComponentReply(
             JavaPlugin plugin, CommandSender sender, Player target) {
+        var reply = createDeferredComponentReply(plugin, sender, target);
+        return message -> reply.accept(() -> message);
+    }
+
+    static Consumer<Supplier<Component>> createDeferredComponentReply(
+            JavaPlugin plugin, CommandSender sender, Player target) {
         if (sender == target) {
-            return message -> sender.sendMessage(message);
+            return message -> sender.sendMessage(message.get());
         }
         if (sender instanceof Player player) {
             return message -> player.getScheduler().run(
-                    plugin, task -> player.sendMessage(message), () -> { });
+                    plugin, task -> player.sendMessage(message.get()), () -> { });
         }
         if (sender instanceof BlockCommandSender blockSender) {
             Location location = blockSender.getBlock().getLocation();
             return message -> plugin.getServer().getRegionScheduler().run(
-                    plugin, location, task -> sender.sendMessage(message));
+                    plugin, location, task -> sender.sendMessage(message.get()));
         }
         return message -> plugin.getServer().getGlobalRegionScheduler().run(
-                plugin, task -> sender.sendMessage(message));
+                plugin, task -> sender.sendMessage(message.get()));
     }
 
     static void runOnTarget(

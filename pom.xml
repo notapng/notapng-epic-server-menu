@@ -6,7 +6,7 @@
 
   <groupId>dev.notapng</groupId>
   <artifactId>notapng-epic-server-menu</artifactId>
-  <version>1.5.1</version>
+  <version>1.5.2</version>
   <packaging>jar</packaging>
 
   <name>notapng-epic-server-menu</name>
@@ -71,6 +71,10 @@
           <id>placeholderapi</id>
           <url>https://repo.extendedclip.com/content/repositories/placeholderapi/</url>
       </repository>
+      <repository>
+          <id>nexo</id>
+          <url>https://repo.nexomc.com/releases</url>
+      </repository>
   </repositories>
 
   <dependencies>
@@ -91,6 +95,18 @@
           <artifactId>placeholderapi</artifactId>
           <version>2.12.2</version>
           <scope>provided</scope>
+      </dependency>
+      <dependency>
+          <groupId>com.nexomc</groupId>
+          <artifactId>nexo</artifactId>
+          <version>1.31.0</version>
+          <scope>provided</scope>
+          <exclusions>
+              <exclusion>
+                  <groupId>*</groupId>
+                  <artifactId>*</artifactId>
+              </exclusion>
+          </exclusions>
       </dependency>
       <dependency>
           <groupId>org.junit.jupiter</groupId>

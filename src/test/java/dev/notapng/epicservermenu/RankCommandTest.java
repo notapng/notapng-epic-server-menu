@@ -75,6 +75,25 @@ class RankCommandTest {
     }
 
     @Test
+    void bothListCommandsKeepPlainNamesWithoutNexoEvenWhenPrefixesContainGlyphs() {
+        prefixes.get("owner").add(prefix("<glyph:rank_owner> ", 100));
+        consoleCommand("rank add owner notapng");
+        var player = server.addPlayer("Admin");
+        player.setOp(true);
+        while (player.nextComponentMessage() != null) {
+            // Discard the join messages.
+        }
+
+        assertTrue(player.performCommand("rank list"));
+        assertEquals("Verfügbare Gruppen: member, owner",
+                PlainTextComponentSerializer.plainText().serialize(player.nextComponentMessage()));
+        assertTrue(player.performCommand("rank list notapng"));
+        server.getScheduler().performTicks(2);
+        assertEquals("Direkte Gruppen von notapng: owner",
+                PlainTextComponentSerializer.plainText().serialize(player.nextComponentMessage()));
+    }
+
+    @Test
     void completionUsesLiveGroupsAndTheCommandStillRejectsNonOperatorsWithThePermission() {
         var command = plugin.getCommand("rank");
         assertNotNull(command);

@@ -5,7 +5,7 @@ author: notapng
 version: '${plugin.version}'
 api-version: '26.3'
 folia-supported: true
-softdepend: [LuckPerms, PlaceholderAPI, LPC]
+softdepend: [LuckPerms, PlaceholderAPI, LPC, Nexo]
 commands:
   heal:
     description: Heilt einen Spieler vollständig.

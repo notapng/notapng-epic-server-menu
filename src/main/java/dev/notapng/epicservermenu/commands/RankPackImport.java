@@ -35,6 +35,10 @@ final class RankPackImport {
         this.logger = logger;
     }
 
+    static String glyphId(String groupName) {
+        return "rank_" + groupName;
+    }
+
     CompletableFuture<Component> run(LuckPerms luckPerms, String issuer) {
         if (!running.compareAndSet(false, true)) {
             return CompletableFuture.completedFuture(
@@ -85,7 +89,7 @@ final class RankPackImport {
         var groupFuture = loaded == null ? groups.createAndLoadGroup(name) : CompletableFuture.completedFuture(loaded);
         return groupFuture.thenCompose(group -> {
             var data = group.data();
-            String prefix = "<glyph:rank_" + name + "> ";
+            String prefix = "<glyph:" + glyphId(name) + "> ";
             var existing = data.toCollection().stream()
                     .filter(NodeType.PREFIX::matches)
                     .map(NodeType.PREFIX::cast)
