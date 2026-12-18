@@ -81,7 +81,7 @@ class NotapngEpicServerMenuPluginTest {
         assertTrue(plugin.isEnabled());
         for (String name : new String[] {
                 "heal", "feed", "fly", "kick", "boom", "jumpscare", "sigma", "menu",
-                "chestpunch", "tpd", "tpdadmin", "tpddebug", "lpc"}) {
+                "chestpunch", "tpd", "tpdadmin", "tpddebug", "lpc", "rank"}) {
             assertNotNull(plugin.getCommand(name), "Command not registered: " + name);
         }
         for (String name : new String[] {"test", "balance", "pay", "shop"}) {
@@ -96,6 +96,14 @@ class NotapngEpicServerMenuPluginTest {
         assertTrue(server.dispatchCommand(console, "lpc version"));
         assertEquals(Component.text("LPC ist nicht aktiv. Pruefe LuckPerms, lpc.yml und das Serverlog."),
                 console.nextComponentMessage());
+    }
+
+    @Test
+    void rankReportsMissingLuckPerms() {
+        var console = server.getConsoleSender();
+        assertTrue(server.dispatchCommand(console, "rank list"));
+        assertEquals(Component.text("LuckPerms ist nicht aktiv oder seine API ist nicht verfügbar.",
+                NamedTextColor.RED), console.nextComponentMessage());
     }
 
     @Test

@@ -18,6 +18,7 @@ import dev.notapng.epicservermenu.commands.HealCommand;
 import dev.notapng.epicservermenu.commands.JumpscareCommand;
 import dev.notapng.epicservermenu.commands.KickCommand;
 import dev.notapng.epicservermenu.commands.MenuCommand;
+import dev.notapng.epicservermenu.commands.RankCommand;
 import dev.notapng.epicservermenu.commands.SigmaCommand;
 import dev.notapng.epicservermenu.commands.TimePerDayAdminCommand;
 import dev.notapng.epicservermenu.commands.TimePerDayCommand;
@@ -65,6 +66,7 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         BoomDamageListener boomDamageListener = new BoomDamageListener();
         registerCommand("boom", new BoomCommand(this, boomDamageListener));
         registerCommand("jumpscare", new JumpscareCommand(this, boomDamageListener));
+        registerCommand("rank", new RankCommand(this));
 
         // Umschaltbare Funktionen
         features = new FeatureManager(this);

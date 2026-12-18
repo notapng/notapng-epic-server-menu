@@ -57,7 +57,14 @@ commands:
   lpc:
     description: Verwaltet den integrierten LuckPerms-Chatformatter.
     usage: /lpc <reload|version|help|mute|unmute>
+  rank:
+    description: Verwaltet LuckPerms-Gruppen.
+    usage: /rank <add|remove|list>
+    permission: notapng-epic-server-menu.rank
 permissions:
+  notapng-epic-server-menu.rank:
+    description: Erlaubt OPs die Verwaltung von LuckPerms-Gruppen mit /rank.
+    default: op
   notapng-epic-server-menu.mod:
     description: Erlaubt die Nutzung der Moderator-Befehle.
     default: op

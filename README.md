@@ -14,6 +14,7 @@ Ein Plugin für **Paper 26.3 und Folia 26.3**. Entwickelt für **Java 25**.
 | `/kick <Spieler> <Grund>` | Entfernt einen Spieler mit Begründung vom Server. |
 | `/menu` | Öffnet dein persönliches Menü für ChestPunch, den ChestPunch-Sound und die TPS-Anzeige. |
 | `/lpc <help\|version\|reload\|mute\|unmute>` | Verwaltet den integrierten LuckPerms-Chatformatter. |
+| `/rank <add\|remove\|list>` | Verwaltet LuckPerms-Gruppen als OP oder über die Serverkonsole. |
 | `/tpd [time\|settings]` | Zeigt das TimePerDay-Profil oder schaltet die persönliche Actionbar-Anzeige der Restzeit um. |
 | `/tpdadmin <Befehl>` | Verwaltet TimePerDay-Limits, Levels, Whitelist und gespeicherte Zustände. |
 | `/tpddebug <Befehl>` | Löst nach expliziter Freigabe diagnostische TimePerDay-Ereignisse aus. |
@@ -54,6 +55,18 @@ Entferne die separate LPC-JAR beim Umstieg, damit nicht zwei Formatter parallel 
 - `/lpc reload` liest `lpc.yml` neu (`lpc.reload`). Für `enabled` ist ein Neustart nötig.
   `/lpc mute` und `/lpc unmute` benötigen `lpc.mute` und eine aktivierte Mute-Funktion.
   Über `/lpc` gesetzte Stummschaltungen gelten bis zum Neustart.
+
+## LuckPerms-Gruppen mit `/rank`
+
+- `/rank add owner notapng` weist `notapng` die Gruppe `owner` zusätzlich, dauerhaft und global zu,
+  genau wie `/lp user notapng parent add owner`. Der Befehl setzt keine primäre Gruppe;
+  dafür gelten weiterhin die Einstellungen von LuckPerms.
+- `/rank remove owner notapng` entfernt nur die direkte, dauerhafte und globale Zuweisung.
+  Geerbte, befristete und kontextgebundene Zuweisungen bleiben bestehen.
+- `/rank list` zeigt alle LuckPerms-Gruppen; `/rank list notapng` zeigt die direkt zugewiesenen Gruppen.
+- Tab vervollständigt Gruppennamen aus LuckPerms und Namen von Online-Spielern. LuckPerms
+  bekannte Offline-Spieler kannst du mit ihrem Namen angeben. Der Befehl benötigt LuckPerms,
+  ist aber unabhängig vom integrierten LPC-Chatformatter.
 
 ## TimePerDay
 
