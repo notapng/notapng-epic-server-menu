@@ -39,6 +39,7 @@ features:
   time-pause: true
   time-per-day: false
   first-join-recipes: false
+  trial-omen: true
 
 # Tägliches Spielzeitlimit. Die Funktion bleibt bis zur Aktivierung über
 # /sigma time-per-day oder features.time-per-day wirkungslos.

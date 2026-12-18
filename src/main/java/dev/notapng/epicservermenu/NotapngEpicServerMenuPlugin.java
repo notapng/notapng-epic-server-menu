@@ -26,6 +26,7 @@ import dev.notapng.epicservermenu.features.FeatureManager;
 import dev.notapng.epicservermenu.features.PlayerMenuListener;
 import dev.notapng.epicservermenu.features.SigmaMenuListener;
 import dev.notapng.epicservermenu.features.TpsDisplayManager;
+import dev.notapng.epicservermenu.features.TrialOmenManager;
 import dev.notapng.epicservermenu.features.timeperday.TimePerDayListener;
 import dev.notapng.epicservermenu.features.timeperday.TimePerDayManager;
 import dev.notapng.epicservermenu.listeners.BlockBreakListener;
@@ -93,8 +94,11 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new TimePauseListener(features), this);
         Bukkit.getPluginManager().registerEvents(new WorldGameRuleListener(features), this);
         Bukkit.getPluginManager().registerEvents(new TimePerDayListener(timePerDayManager), this);
+        TrialOmenManager trialOmen = new TrialOmenManager(this, features);
+        Bukkit.getPluginManager().registerEvents(trialOmen, this);
         features.applyConfiguredGameRules();
         tpsDisplayManager.restoreOnlinePlayers();
+        trialOmen.restoreOnlinePlayers();
         timePerDayManager.start();
 
         boolean updateCheckEnabled;

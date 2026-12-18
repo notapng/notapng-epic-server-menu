@@ -32,6 +32,7 @@ Die Moderator-Befehle benötigen die Berechtigung `notapng-epic-server-menu.mod`
 | KeepInventory | `keep-inventory` | Schaltet das Minecraft-Gamerule `keepInventory` in allen geladenen Welten ein oder aus. Spieler behalten so nach dem Tod Inventar und Erfahrung. Später geladene Welten übernehmen den gespeicherten Zustand. |
 | TimePause | `time-pause` | Schaltet das Minecraft-Gamerule `advance_time` aus, solange kein Spieler im Survival-Modus online ist. Beim Beitritt oder Wechsel in den Survival-Modus läuft die Spielzeit weiter; später geladene Welten übernehmen den aktuellen Zustand. |
 | TimePerDay | `time-per-day` | Begrenzt die Spielzeit jedes Spielers pro Tag, warnt vor Ablauf und kickt nicht-whitelistete Spieler am Limit. Limits, Whitelist, Progressionslevel und tägliche Kits werden persistent gespeichert. Standardmäßig deaktiviert. |
+| Trial Omen | `trial-omen` | Verleiht in natürlich generierten Prüfkammern automatisch Trial Omen I, damit Prüfungs-Spawner unheilvoll werden können. Beim Verlassen endet nur der automatisch verliehene Effekt. Standardmäßig aktiviert. |
 
 Im persönlichen `/menu` schaltet ein Linksklick auf die TPS-Anzeige den ausgewählten Ausgabemodus ein oder aus. Ein Rechtsklick wechselt zwischen Tablist, Actionbar und Bossbar. Angezeigt werden TPS und MSPT; Actionbar und Bossbar zeigen zusätzlich den Ping. Die Auswahl wird pro Spieler gespeichert.
 

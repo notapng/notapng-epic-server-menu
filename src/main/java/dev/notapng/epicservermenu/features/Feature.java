@@ -18,7 +18,9 @@ public enum Feature {
             "Begrenzt die tägliche Spielzeit und verwaltet Whitelist, Warnungen, Levels und Kits.",
             true, false),
     FIRST_JOIN_RECIPES("first-join-recipes", "Alle Rezepte beim ersten Beitritt", Material.KNOWLEDGE_BOOK,
-            "Gibt neuen Spielern beim ersten Beitritt alle Rezepte.", false, false);
+            "Gibt neuen Spielern beim ersten Beitritt alle Rezepte.", false, false),
+    TRIAL_OMEN("trial-omen", "Trial Omen", Material.OMINOUS_BOTTLE,
+            "Verleiht in natürlichen Prüfkammern automatisch Trial Omen I.");
 
     private final String id;
     private final String displayName;
