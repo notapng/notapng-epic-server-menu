@@ -25,6 +25,10 @@ public final class MenuSounds {
         play(player, Sound.ITEM_BOOK_PAGE_TURN, 0.8F, 1.0F);
     }
 
+    public void deny(Player player) {
+        play(player, Sound.BLOCK_NOTE_BLOCK_BASS, 0.7F, 0.6F);
+    }
+
     private void play(Player player, Sound sound, float volume, float pitch) {
         boolean enabled;
         synchronized (plugin.getConfig()) {

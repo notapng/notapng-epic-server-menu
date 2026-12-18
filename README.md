@@ -12,7 +12,7 @@ Ein Plugin für **Paper 26.3 und Folia 26.3**. Entwickelt für **Java 25**.
 | `/boom <Spieler>` | Erzeugt beim Spieler eine Explosion, die keine Blöcke zerstört, aber Schaden verursacht. |
 | `/jumpscare <Spieler>` | Spielt beim Spieler einen Explosions-Effekt ab, ohne eine echte Explosion auszulösen oder Schaden und Blockschaden zu verursachen. |
 | `/kick <Spieler> <Grund>` | Entfernt einen Spieler mit Begründung vom Server. |
-| `/menu` | Öffnet dein persönliches Menü für ChestPunch, den ChestPunch-Sound und die TPS-Anzeige. |
+| `/menu` | Öffnet das Spielermenü mit den Tabs Optionen (ChestPunch, ChestPunch-Sound, TPS-Anzeige), Profil, Server und Spieler. |
 | `/lpc <help\|version\|reload\|mute\|unmute>` | Verwaltet den integrierten LuckPerms-Chatformatter. |
 | `/rank <add\|remove\|list\|create>` | Verwaltet LuckPerms-Gruppen als OP oder über die Serverkonsole. |
 | `/tpd [time\|settings]` | Zeigt das TimePerDay-Profil oder schaltet die persönliche Actionbar-Anzeige der Restzeit um. |
@@ -39,14 +39,24 @@ Im persönlichen `/menu` schaltet ein Linksklick auf die TPS-Anzeige den ausgew�
 
 ### Menü-Design und Nexo-Texturen
 
-Beide Menüs zeigen unter jeder Funktion ein Status-Lämpchen (grün/rot), das wie das Symbol darüber umschaltet. Unten gibt es einen Schließen-Button. Im Servermenü öffnet der Spielerkopf das persönliche Menü; berechtigte Spieler kommen von dort mit dem Nether-Stern zurück. Klicks spielen Sounds ab (`menu.sounds`).
+Alle Menüs teilen sich eine Tab-Leiste in der obersten Reihe:
 
-Ohne Nexo nutzen die Menüs einen Glasrahmen. Ist [Nexo](https://nexomc.com) installiert, legt das Plugin beim Start folgende Dateien an:
+| Tab | Inhalt | Berechtigung |
+| --- | --- | --- |
+| Optionen | Persönliche Schalter für ChestPunch, Sound und TPS-Anzeige samt Auswahl des Anzeigemodus. | alle |
+| Profil | TimePerDay-Restzeit als Fortschrittsbalken, Level, Sitzungsdauer, tägliches Kit und Actionbar-Schalter. | alle |
+| Server | Die umschaltbaren Funktionen mit Status-Lämpchen sowie aktive Funktionen, TPS und Spieler online. | `notapng-epic-server-menu.sigma` |
+| Spieler | Spielerliste mit Seiten; ein Klick auf einen Kopf öffnet Heilen, Sättigen, Fliegen und Kicken (Kicken nur per Shift-Klick). | `notapng-epic-server-menu.mod` |
+
+Tabs ohne Berechtigung werden gesperrt angezeigt. Rechts oben schließt das X das Menü. Profil und Servermenü aktualisieren sich jede Sekunde. Klicks spielen Sounds ab (`menu.sounds`).
+
+Ohne Nexo nutzen die Menüs ein Design aus Glasscheiben. Ist [Nexo](https://nexomc.com) installiert, legt das Plugin beim Start folgende Dateien an:
 
 - `plugins/Nexo/glyphs/notapng-epic-server-menu.yml`
-- Texturen unter `plugins/Nexo/pack/assets/notapng/textures/gui/`
+- Menü-Hintergründe unter `plugins/Nexo/pack/assets/notapng/textures/gui/`
+- Item-Modelle für Schalter, Pfeile und Fortschrittsbalken unter `plugins/Nexo/pack/assets/notapng/items/gui/`, `models/gui/icons/` und `textures/item/gui/`
 
-Nach der ersten Installation oder einem Update meldet die Konsole, dass `/nexo reload all` nötig ist. Danach erscheinen die Menüs mit eigenem Hintergrund (Servermenü violett, persönliches Menü grün); Spieler brauchen dafür das Nexo-Ressourcenpaket. `menu.nexo.textures: false` schaltet die Texturen ab. Mit `menu.nexo.install-assets: false` überschreibt das Plugin die Dateien nicht mehr, sodass du eigene Texturen unter denselben Pfaden ablegen kannst.
+Nach der ersten Installation oder einem Update meldet die Konsole, dass `/nexo reload all` nötig ist. Danach erscheinen die Menüs im smaragdgrünen Vollbild-Design mit Kacheln und Beschriftungen; Spieler brauchen dafür das Nexo-Ressourcenpaket. `menu.nexo.textures: false` schaltet die Texturen ab. Mit `menu.nexo.install-assets: false` überschreibt das Plugin die Dateien nicht mehr, sodass du eigene Texturen unter denselben Pfaden ablegen kannst.
 
 ## LPC-Chatformatierung
 

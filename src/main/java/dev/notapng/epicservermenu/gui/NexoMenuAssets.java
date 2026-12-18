@@ -7,7 +7,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 
-/** Writes the menu glyphs and their generated textures into the Nexo data folder. */
+/** Writes the menu glyphs, their generated textures and the menu item models into the Nexo data folder. */
 public final class NexoMenuAssets {
 
     public static final String GLYPH_FILE = "notapng-epic-server-menu.yml";
@@ -19,10 +19,20 @@ public final class NexoMenuAssets {
     public static boolean install(Path nexoFolder, List<MenuTexture> textures) throws IOException {
         boolean changed = write(nexoFolder.resolve("glyphs").resolve(GLYPH_FILE),
                 glyphConfig(textures).getBytes(StandardCharsets.UTF_8));
+        Path assets = nexoFolder.resolve("pack").resolve("assets").resolve(MenuTexture.NAMESPACE);
         for (MenuTexture texture : textures) {
-            Path png = nexoFolder.resolve("pack").resolve("assets").resolve(MenuTexture.NAMESPACE)
-                    .resolve("textures").resolve(texture.texturePath() + ".png");
-            changed |= write(png, MenuTextureRenderer.renderPng(texture));
+            changed |= write(assets.resolve("textures").resolve(texture.texturePath() + ".png"),
+                    MenuTextureRenderer.renderPng(texture));
+        }
+        for (MenuIcon icon : MenuIcon.values()) {
+            changed |= write(assets.resolve("items").resolve("gui").resolve(icon.id() + ".json"),
+                    icon.itemDefinition().getBytes(StandardCharsets.UTF_8));
+            if (icon.hasTexture()) {
+                changed |= write(assets.resolve("models").resolve("gui").resolve("icons").resolve(icon.id() + ".json"),
+                        icon.model().getBytes(StandardCharsets.UTF_8));
+                changed |= write(assets.resolve("textures").resolve("item").resolve("gui").resolve(icon.id() + ".png"),
+                        MenuTextureRenderer.png(icon.render()));
+            }
         }
         return changed;
     }

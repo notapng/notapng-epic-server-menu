@@ -234,6 +234,15 @@ public final class TpsDisplayManager implements Listener {
         }
     }
 
+    /** Current TPS for menus; falls back to the last measured value where the server cannot report it. */
+    public double tps() {
+        try {
+            return currentTps();
+        } catch (RuntimeException unsupported) {
+            return latestTps;
+        }
+    }
+
     private double currentTps() {
         double[] recentTps = plugin.getServer().getTPS();
         return recentTps.length == 0 ? 0.0 : clamp(recentTps[0], 0.0, 20.0);

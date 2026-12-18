@@ -1,13 +1,12 @@
 package dev.notapng.epicservermenu.gui;
 
-import java.util.Set;
+import java.util.List;
 
 /**
- * Describes the Nexo background texture of a chest menu. The texture covers the whole chest screen
- * (menu and player inventory), so its frames must match the slots the menu actually uses.
+ * Describes the Nexo background texture of a chest menu as a list of elements laid out on the vanilla
+ * slot grid. The texture covers the whole chest screen (menu and player inventory).
  */
-public record MenuTexture(String glyphId, String texturePath, int rows, Set<Integer> framedSlots,
-        Set<Integer> highlightedSlots, Palette palette) {
+public record MenuTexture(String glyphId, String texturePath, int rows, List<Element> elements) {
 
     public static final String NAMESPACE = "notapng";
     public static final int WIDTH = 176;
@@ -22,8 +21,14 @@ public record MenuTexture(String glyphId, String texturePath, int rows, Set<Inte
         if (rows < 1 || rows > 6) {
             throw new IllegalArgumentException("rows must be between 1 and 6");
         }
-        framedSlots = Set.copyOf(framedSlots);
-        highlightedSlots = Set.copyOf(highlightedSlots);
+        elements = List.copyOf(elements);
+        for (Element element : elements) {
+            for (int slot : element.slots()) {
+                if (slot < 0 || slot >= rows * 9) {
+                    throw new IllegalArgumentException("Element " + element + " lies outside the menu");
+                }
+            }
+        }
     }
 
     public int height() {
@@ -34,12 +39,91 @@ public record MenuTexture(String glyphId, String texturePath, int rows, Set<Inte
         return NAMESPACE + ":" + texturePath;
     }
 
-    public record Palette(int backgroundTop, int backgroundBottom, int headerStart, int headerEnd,
-            int border, int accent, int slotFill, int slotLight, int labelStrip) {
+    /** Left pixel of a slot cell (including its 1px frame). */
+    public static int cellX(int slot) {
+        return 7 + (slot % 9) * 18;
+    }
 
-        public static final Palette VIOLET = new Palette(
-                0x24143A, 0x150C24, 0x4C1D95, 0x7C3AED, 0x8B5CF6, 0xC4B5FD, 0x120A1E, 0x5B4A75, 0xDDD6FE);
-        public static final Palette EMERALD = new Palette(
-                0x0F2A22, 0x08180F, 0x065F46, 0x10B981, 0x34D399, 0xA7F3D0, 0x07140E, 0x2F6B55, 0xD1FAE5);
+    /** Top pixel of a slot cell (including its 1px frame). */
+    public static int cellY(int slot) {
+        return 17 + (slot / 9) * 18;
+    }
+
+    public enum Tone {
+        PRIMARY, MUTED, ACCENT, DANGER
+    }
+
+    public sealed interface Element permits Card, Well, Label, Tab, CloseTab, Track, Divider {
+
+        /** Slots that anchor the element; used to validate the layout. */
+        List<Integer> slots();
+    }
+
+    /** A raised panel spanning the rectangle between two slots. */
+    public record Card(int fromSlot, int toSlot, boolean highlighted) implements Element {
+        @Override
+        public List<Integer> slots() {
+            return List.of(fromSlot, toSlot);
+        }
+    }
+
+    /** A recessed vanilla-style slot frame. */
+    public record Well(int slot) implements Element {
+        @Override
+        public List<Integer> slots() {
+            return List.of(slot);
+        }
+    }
+
+    /** Pixel-font text centered over the columns of two slots, {@code offsetY} pixels below the row top. */
+    public record Label(int fromSlot, int toSlot, int offsetY, String text, Tone tone) implements Element {
+        public Label {
+            PixelFont.width(text);
+        }
+
+        /** A single line vertically centered in the row. */
+        public static Label centered(int fromSlot, int toSlot, String text, Tone tone) {
+            return new Label(fromSlot, toSlot, 6, text, tone);
+        }
+
+        @Override
+        public List<Integer> slots() {
+            return List.of(fromSlot, toSlot);
+        }
+    }
+
+    /** A navigation tab; the active tab is drawn raised and lit. */
+    public record Tab(int fromSlot, int toSlot, String label, boolean active) implements Element {
+        public Tab {
+            PixelFont.width(label);
+        }
+
+        @Override
+        public List<Integer> slots() {
+            return List.of(fromSlot, toSlot);
+        }
+    }
+
+    public record CloseTab(int slot) implements Element {
+        @Override
+        public List<Integer> slots() {
+            return List.of(slot);
+        }
+    }
+
+    /** The groove of a progress bar; segment items fill it. */
+    public record Track(int fromSlot, int toSlot) implements Element {
+        @Override
+        public List<Integer> slots() {
+            return List.of(fromSlot, toSlot);
+        }
+    }
+
+    /** A vertical line through the middle of a column between two slots. */
+    public record Divider(int fromSlot, int toSlot) implements Element {
+        @Override
+        public List<Integer> slots() {
+            return List.of(fromSlot, toSlot);
+        }
     }
 }

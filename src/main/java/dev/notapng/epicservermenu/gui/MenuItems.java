@@ -89,9 +89,45 @@ public final class MenuItems {
                 title("● " + (enabled ? onLabel : offLabel), stateColor(enabled)), lore, false);
     }
 
-    public static ItemStack closeButton() {
-        return item(Material.BARRIER, title("Schließen", NamedTextColor.RED),
-                List.of(hint("Klick", "Menü schließen")), false);
+    /** A status lamp; with the menu texture active it is drawn as a toggle switch. */
+    public static ItemStack toggle(boolean textured, boolean enabled, String onLabel, String offLabel,
+            List<Component> hints) {
+        ItemStack lamp = lamp(enabled, onLabel, offLabel, hints);
+        return textured ? model(lamp, enabled ? MenuIcon.TOGGLE_ON : MenuIcon.TOGGLE_OFF) : lamp;
+    }
+
+    /**
+     * A clickable area of a button. With the menu texture it is invisible so the texture shows through;
+     * otherwise the fallback material (usually a glass pane) stands in.
+     */
+    public static ItemStack surface(boolean textured, Material fallback, Component name, List<Component> lore) {
+        ItemStack item = item(fallback, name, lore, false);
+        return textured ? model(item, MenuIcon.BLANK) : item;
+    }
+
+    public static ItemStack describe(ItemStack item, Component name, List<Component> lore) {
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(name);
+        meta.lore(lore);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    public static ItemStack model(ItemStack item, MenuIcon icon) {
+        ItemMeta meta = item.getItemMeta();
+        meta.setItemModel(icon.key());
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    public static ItemStack amount(ItemStack item, long amount) {
+        item.setAmount((int) Math.clamp(amount, 1L, item.getMaxStackSize()));
+        return item;
+    }
+
+    public static ItemStack closeButton(boolean textured) {
+        return surface(textured, Material.BARRIER, title("Schließen", NamedTextColor.RED),
+                List.of(hint("Klick", "Menü schließen")));
     }
 
     public static ItemStack filler(Material material) {
@@ -102,19 +138,12 @@ public final class MenuItems {
         return item;
     }
 
-    /** Fills the outer ring of a chest inventory with panes; the four corners get the accent pane. */
-    public static void frame(Inventory inventory, Material border, Material accent) {
-        int size = inventory.getSize();
-        int rows = size / 9;
-        ItemStack borderItem = filler(border);
-        ItemStack accentItem = filler(accent);
-        for (int slot = 0; slot < size; slot++) {
-            int row = slot / 9;
-            int column = slot % 9;
-            boolean edgeRow = row == 0 || row == rows - 1;
-            boolean edgeColumn = column == 0 || column == 8;
-            if (edgeRow || edgeColumn) {
-                inventory.setItem(slot, edgeRow && edgeColumn ? accentItem : borderItem);
+    /** Fallback design: fills every empty slot with a tooltip-less pane. */
+    public static void fillEmpty(Inventory inventory, Material material) {
+        ItemStack filler = filler(material);
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            if (inventory.getItem(slot) == null) {
+                inventory.setItem(slot, filler);
             }
         }
     }
