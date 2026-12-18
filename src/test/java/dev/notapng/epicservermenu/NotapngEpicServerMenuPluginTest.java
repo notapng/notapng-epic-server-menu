@@ -5,9 +5,13 @@ import dev.notapng.epicservermenu.features.FeatureManager;
 import dev.notapng.epicservermenu.features.PlayerMenu;
 import dev.notapng.epicservermenu.features.SigmaMenu;
 import dev.notapng.epicservermenu.commands.SigmaCommand;
+import io.papermc.paper.chat.ChatRenderer;
+import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import net.kyori.adventure.chat.SignedMessage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.GameMode;
@@ -92,6 +96,20 @@ class NotapngEpicServerMenuPluginTest {
         assertTrue(server.dispatchCommand(console, "lpc version"));
         assertEquals(Component.text("LPC ist nicht aktiv. Pruefe LuckPerms, lpc.yml und das Serverlog."),
                 console.nextComponentMessage());
+    }
+
+    @Test
+    void chatDoesNotSendAnAdditionalCopyToTheSender() {
+        PlayerMock player = server.addPlayer("Chatter");
+        clearMessages(player);
+        Component message = Component.text("Hallo");
+        var event = new AsyncChatEvent(false, player, Set.of(player), ChatRenderer.defaultRenderer(),
+                message, message, SignedMessage.system("Hallo", message));
+
+        server.getPluginManager().callEvent(event);
+        server.getScheduler().performTicks(2);
+
+        assertNull(player.nextComponentMessage());
     }
 
     @Test

@@ -96,7 +96,7 @@ Zusätzliche Funktionen:
 
 - Anpassbare Begrüßungsnachricht beim Betreten des Servers; `%player%` wird durch den Spielernamen ersetzt.
 - Eine Nachricht im Chat und in der Konsole, wenn ein Diamanterzblock abgebaut wird.
-- Beim Schreiben im Chat wird die eigene Nachricht erneut angezeigt und zusammen mit dem Spielernamen in der Konsole ausgegeben.
+- Chatnachrichten werden mit dem Spielernamen in der Konsole protokolliert.
 - Beim Betreten wird zusätzlich eine Meldung an alle Spieler gesendet.
 - Bei jedem Serverstart prüft das Plugin asynchron das neueste stabile GitHub-Release.
   Ist es neuer als die installierte Version, meldet die Konsole die konfigurierten Update-Hinweise.
