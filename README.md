@@ -13,6 +13,7 @@ Ein Plugin für **Paper 26.3 und Folia 26.3**. Entwickelt für **Java 25**.
 | `/jumpscare <Spieler>` | Spielt beim Spieler einen Explosions-Effekt ab, ohne eine echte Explosion auszulösen oder Schaden und Blockschaden zu verursachen. |
 | `/kick <Spieler> <Grund>` | Entfernt einen Spieler mit Begründung vom Server. |
 | `/menu` | Öffnet dein persönliches Menü für ChestPunch, den ChestPunch-Sound und die TPS-Anzeige. |
+| `/lpc <help\|version\|reload\|mute\|unmute>` | Verwaltet den integrierten LuckPerms-Chatformatter. |
 | `/tpd [time\|settings]` | Zeigt das TimePerDay-Profil oder schaltet die persönliche Actionbar-Anzeige der Restzeit um. |
 | `/tpdadmin <Befehl>` | Verwaltet TimePerDay-Limits, Levels, Whitelist und gespeicherte Zustände. |
 | `/tpddebug <Befehl>` | Löst nach expliziter Freigabe diagnostische TimePerDay-Ereignisse aus. |
@@ -33,6 +34,25 @@ Die Moderator-Befehle benötigen die Berechtigung `notapng-epic-server-menu.mod`
 | TimePerDay | `time-per-day` | Begrenzt die Spielzeit jedes Spielers pro Tag, warnt vor Ablauf und kickt nicht-whitelistete Spieler am Limit. Limits, Whitelist, Progressionslevel und tägliche Kits werden persistent gespeichert. Standardmäßig deaktiviert. |
 
 Im persönlichen `/menu` schaltet ein Linksklick auf die TPS-Anzeige den ausgewählten Ausgabemodus ein oder aus. Ein Rechtsklick wechselt zwischen Tablist, Actionbar und Bossbar. Angezeigt werden TPS und MSPT; Actionbar und Bossbar zeigen zusätzlich den Ping. Die Auswahl wird pro Spieler gespeichert.
+
+## LPC-Chatformatierung
+
+LPC 4.4.0 ist in der Plugin-JAR enthalten. Installiere **LuckPerms**, um den Formatter unter
+Paper oder Folia 26.3 zu nutzen. Ohne LuckPerms bleibt der bisherige Chat aktiv.
+**PlaceholderAPI** ist optional; eingesetzte Erweiterungen müssen die Serverplattform unterstützen.
+Entferne die separate LPC-JAR beim Umstieg, damit nicht zwei Formatter parallel laufen.
+
+- Einstellungen: `plugins/notapng-epic-server-menu/lpc.yml`. Bestehende LPC-Einstellungen kannst
+  du aus `plugins/LPC/config.yml` übernehmen; ein alter `update-checker`-Eintrag ist nicht mehr nötig.
+- MiniMessage, LuckPerms-Präfixe und -Suffixe, Gruppen- und Track-Formate, Erwähnungen, Emojis,
+  Links und `[item]` werden unterstützt. Für `[item]` und Chatfarben gelten die Berechtigungen
+  `lpc.itemplaceholder` bzw. `lpc.chatcolor`.
+- Moderation und eigene Join-/Quit-/Todesnachrichten sind standardmäßig aus. Wenn du LPCs
+  Join-Nachrichten einschaltest, ersetzen sie die öffentliche Beitrittsmeldung; die persönliche
+  Begrüßung bleibt bestehen.
+- `/lpc reload` liest `lpc.yml` neu (`lpc.reload`). Für `enabled` ist ein Neustart nötig.
+  `/lpc mute` und `/lpc unmute` benötigen `lpc.mute` und eine aktivierte Mute-Funktion.
+  Über `/lpc` gesetzte Stummschaltungen gelten bis zum Neustart.
 
 ## TimePerDay
 
@@ -132,6 +152,8 @@ Der TimePerDay-Kern wurde aus
 [TimePerDayWhitelist_Plugin](https://github.com/notapng/TimePerDayWhitelist_Plugin)
 integriert und ist MIT-lizenziert. Der vollständige Hinweis steht in
 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+Auch [LPC-with-minimessage](https://github.com/Ayont/LPC-with-minimessage) ist MIT-lizenziert;
+der Lizenzhinweis steht in derselben Datei.
 
 ## GitHub Actions
 

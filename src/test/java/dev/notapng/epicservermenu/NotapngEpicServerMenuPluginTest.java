@@ -77,12 +77,21 @@ class NotapngEpicServerMenuPluginTest {
         assertTrue(plugin.isEnabled());
         for (String name : new String[] {
                 "heal", "feed", "fly", "kick", "boom", "jumpscare", "sigma", "menu",
-                "chestpunch", "tpd", "tpdadmin", "tpddebug"}) {
+                "chestpunch", "tpd", "tpdadmin", "tpddebug", "lpc"}) {
             assertNotNull(plugin.getCommand(name), "Command not registered: " + name);
         }
         for (String name : new String[] {"test", "balance", "pay", "shop"}) {
             assertNull(plugin.getCommand(name), "Command should be removed: " + name);
         }
+    }
+
+    @Test
+    void lpcDoesNotRequireLuckPermsToEnableServerMenu() {
+        assertTrue(plugin.getDataFolder().toPath().resolve("lpc.yml").toFile().isFile());
+        var console = server.getConsoleSender();
+        assertTrue(server.dispatchCommand(console, "lpc version"));
+        assertEquals(Component.text("LPC ist nicht aktiv. Pruefe LuckPerms, lpc.yml und das Serverlog."),
+                console.nextComponentMessage());
     }
 
     @Test

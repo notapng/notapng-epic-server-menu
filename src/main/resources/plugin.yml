@@ -5,6 +5,7 @@ author: notapng
 version: '${plugin.version}'
 api-version: '26.3'
 folia-supported: true
+softdepend: [LuckPerms, PlaceholderAPI, LPC]
 commands:
   heal:
     description: Heilt einen Spieler vollständig.
@@ -53,6 +54,9 @@ commands:
     description: Löst TimePerDay-Debugereignisse aus.
     usage: /tpddebug <dayover|warn|timeout>
     permission: timeperday.debug
+  lpc:
+    description: Verwaltet den integrierten LuckPerms-Chatformatter.
+    usage: /lpc <reload|version|help|mute|unmute>
 permissions:
   notapng-epic-server-menu.mod:
     description: Erlaubt die Nutzung der Moderator-Befehle.
@@ -74,4 +78,30 @@ permissions:
     default: false
   timeperday.debug:
     description: Erlaubt TimePerDay-Debugbefehle.
+    default: op
+  lpc.reload:
+    default: op
+  lpc.chatcolor:
+    default: false
+  lpc.itemplaceholder:
+    default: op
+  lpc.emoji:
+    default: true
+  lpc.chatlinks:
+    default: true
+  lpc.mention.exempt:
+    default: false
+  lpc.mute:
+    default: op
+  lpc.muted:
+    default: false
+  lpc.bypass.spam:
+    default: op
+  lpc.bypass.repeat:
+    default: op
+  lpc.bypass.caps:
+    default: op
+  lpc.bypass.profanity:
+    default: op
+  lpc.bypass.advert:
     default: op

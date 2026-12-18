@@ -1,5 +1,6 @@
 package dev.notapng.epicservermenu;
 
+import de.ayont.lpc.LPC;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -81,6 +82,7 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new PlayerJoinListener(this, features), this);
         Bukkit.getPluginManager().registerEvents(new BlockBreakListener(), this);
         Bukkit.getPluginManager().registerEvents(new PlayerChatListener(this), this);
+        LPC.register(this);
         Bukkit.getPluginManager().registerEvents(new SigmaMenuListener(this, features), this);
         Bukkit.getPluginManager().registerEvents(tpsDisplayManager, this);
         Bukkit.getPluginManager().registerEvents(
