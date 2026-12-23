@@ -3,7 +3,6 @@ package dev.notapng.epicservermenu.features;
 import dev.notapng.epicservermenu.commands.SigmaCommand;
 import dev.notapng.epicservermenu.gui.MenuItems;
 import dev.notapng.epicservermenu.gui.MenuTexture;
-import dev.notapng.epicservermenu.gui.MenuTexture.Tone;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -17,7 +16,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
-/** Server tab (/sigma): one tile per feature with icon, label and toggle switch, plus live server stats. */
+/** Server tab: feature icons with a status lamp underneath, plus live server stats. */
 public final class SigmaMenu extends MenuPage {
 
     public static final int ROWS = MenuPage.ROWS;
@@ -39,30 +38,11 @@ public final class SigmaMenu extends MenuPage {
     public static final MenuTexture TEXTURE;
 
     static {
-        if (FEATURES.length > 8) {
-            throw new IllegalStateException("SigmaMenu layout supports at most 8 features");
+        if (FEATURES.length > 14) {
+            throw new IllegalStateException("SigmaMenu layout supports at most 14 features");
         }
-        List<MenuTexture.Element> content = new ArrayList<>();
-        content.add(new MenuTexture.Divider(13, 40));
-        for (Feature feature : FEATURES) {
-            int slot = slotOf(feature);
-            String[] label = label(feature);
-            content.add(new MenuTexture.Card(slot, slot + 3, false));
-            content.add(new MenuTexture.Well(slot));
-            content.add(new MenuTexture.Label(slot + 1, slot + 2, 3, label[0], Tone.PRIMARY));
-            content.add(new MenuTexture.Label(slot + 1, slot + 2, 10, label[1], Tone.MUTED));
-        }
-        stat(content, ACTIVE_SLOT, "AKTIV");
-        stat(content, TPS_SLOT, "TPS");
-        stat(content, ONLINE_SLOT, "ONLINE");
         TEXTURE = new MenuTexture("notapng_sigma_menu", "gui/sigma_menu", ROWS,
-                withTabs(MenuTab.SERVER, content));
-    }
-
-    private static void stat(List<MenuTexture.Element> content, int slot, String label) {
-        content.add(new MenuTexture.Card(slot, slot + 2, true));
-        content.add(new MenuTexture.Well(slot));
-        content.add(MenuTexture.Label.centered(slot + 1, slot + 2, label, Tone.ACCENT));
+                withTabs(MenuTab.SERVER, List.of()));
     }
 
     private final FeatureManager features;
@@ -72,37 +52,23 @@ public final class SigmaMenu extends MenuPage {
         this.features = menus.features();
     }
 
-    /** First slot of a feature tile: two tiles per row in rows 1-4, separated by the middle column. */
+    /** Seven icons in each of rows 1 and 3; rows 2 and 4 hold their status lamps. */
     public static int slotOf(Feature feature) {
         int index = feature.ordinal();
-        return (1 + index / 2) * 9 + (index % 2) * 5;
+        return (1 + index / 7 * 2) * 9 + 1 + index % 7;
     }
 
     public static int lampSlotOf(Feature feature) {
-        return slotOf(feature) + 3;
+        return slotOf(feature) + 9;
     }
 
     public Feature featureAt(int slot) {
         for (Feature feature : FEATURES) {
-            int first = slotOf(feature);
-            if (slot >= first && slot <= first + 3) {
+            if (slot == slotOf(feature) || slot == lampSlotOf(feature)) {
                 return feature;
             }
         }
         return null;
-    }
-
-    private static String[] label(Feature feature) {
-        return switch (feature) {
-            case CHEST_PUNCH -> new String[] {"CHEST", "PUNCH"};
-            case NO_CREEPER_GRIEF -> new String[] {"CREEPER", "SCHUTZ"};
-            case NO_ENDERMAN_GRIEF -> new String[] {"ENDER", "SCHUTZ"};
-            case KEEP_INVENTORY -> new String[] {"INVENTAR", "BEHALTEN"};
-            case TIME_PAUSE -> new String[] {"ZEIT", "PAUSE"};
-            case TIME_PER_DAY -> new String[] {"SPIELZEIT", "LIMIT"};
-            case FIRST_JOIN_RECIPES -> new String[] {"REZEPTE", "BEIM JOIN"};
-            case TRIAL_OMEN -> new String[] {"TRIAL", "OMEN"};
-        };
     }
 
     @Override
@@ -117,11 +83,6 @@ public final class SigmaMenu extends MenuPage {
             int slot = slotOf(feature);
             ItemStack icon = icon(feature, enabled);
             inventory.setItem(slot, icon);
-            ItemStack surface = MenuItems.surface(textured,
-                    enabled ? Material.LIME_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE,
-                    icon.getItemMeta().displayName(), icon.getItemMeta().lore());
-            inventory.setItem(slot + 1, surface);
-            inventory.setItem(slot + 2, surface);
             inventory.setItem(lampSlotOf(feature),
                     MenuItems.toggle(textured, enabled, "Aktiviert", "Deaktiviert", hints(feature)));
         }
@@ -206,6 +167,7 @@ public final class SigmaMenu extends MenuPage {
             message(key, fallback, Map.of());
             return;
         }
+
 
         boolean enabled = features.toggle(feature);
         render();

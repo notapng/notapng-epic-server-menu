@@ -2,18 +2,14 @@ package dev.notapng.epicservermenu;
 
 import de.ayont.lpc.LPC;
 import dev.notapng.epicservermenu.features.MenuService;
-import dev.notapng.epicservermenu.gui.NexoMenuAssets;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabCompleter;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import dev.notapng.epicservermenu.commands.BoomCommand;
 import dev.notapng.epicservermenu.commands.ChestPunchCommand;
@@ -79,7 +75,6 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         tpsDisplayManager = new TpsDisplayManager(this);
         MenuService menus = new MenuService(this, features, chestPunchListener, tpsDisplayManager,
                 timePerDayManager);
-        installNexoMenuAssets();
         registerCommand("sigma", new SigmaCommand(this, menus));
         registerCommand("menu", new MenuCommand(menus));
         registerCommand("chestpunch", new ChestPunchCommand(this, features, chestPunchListener));
@@ -167,29 +162,6 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         }
     }
 
-    private void installNexoMenuAssets() {
-        Plugin nexo = getServer().getPluginManager().getPlugin("Nexo");
-        if (nexo == null) {
-            return;
-        }
-        boolean install;
-        synchronized (getConfig()) {
-            install = getConfig().getBoolean("menu.nexo.textures", true)
-                    && getConfig().getBoolean("menu.nexo.install-assets", true);
-        }
-        if (!install) {
-            return;
-        }
-        try {
-            if (NexoMenuAssets.install(nexo.getDataFolder().toPath(),
-                    MenuService.textures())) {
-                getLogger().info("Nexo-Menütexturen wurden installiert oder aktualisiert. "
-                        + "Lade sie mit /nexo reload all oder einem Neustart.");
-            }
-        } catch (IOException | UncheckedIOException exception) {
-            getLogger().log(Level.WARNING, "Nexo-Menütexturen konnten nicht installiert werden.", exception);
-        }
-    }
 
     private void registerCommand(String name, CommandExecutor executor) {
         PluginCommand command = getCommand(name);

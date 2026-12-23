@@ -34,11 +34,11 @@ public final class MenuService {
         this.chestPunch = chestPunch;
         this.tpsDisplayManager = tpsDisplayManager;
         this.timePerDay = timePerDay;
-        this.skin = new MenuSkin(plugin);
+        this.skin = new MenuSkin();
         this.sounds = new MenuSounds(plugin);
     }
 
-    /** Every texture the menu pages use, for installing them into the Nexo resource pack. */
+    /** Legacy descriptors for asset tooling; live menus use vanilla inventories. */
     public static List<MenuTexture> textures() {
         return List.of(SigmaMenu.TEXTURE, PlayerMenu.TEXTURE, ProfileMenu.TEXTURE,
                 PlayerListMenu.TEXTURE, PlayerActionMenu.TEXTURE);

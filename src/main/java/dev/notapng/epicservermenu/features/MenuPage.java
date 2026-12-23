@@ -19,8 +19,7 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * A page of the game menu: the tab bar in the top row plus page content below. With Nexo the page is a
- * full-screen texture with invisible click areas; without it a glass-pane design is used.
+ * A vanilla inventory page with a tab bar in the top row and page content below.
  */
 public abstract class MenuPage implements InventoryHolder {
 
