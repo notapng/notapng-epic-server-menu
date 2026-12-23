@@ -7,6 +7,16 @@ api-version: '26.3'
 folia-supported: true
 softdepend: [LuckPerms, PlaceholderAPI, LPC, Nexo]
 commands:
+  stop:
+    description: Stoppt den Server nach einer Bestätigung (Konsole direkt).
+    usage: /stop
+    aliases: [stopserver]
+    permission: notapng-epic-server-menu.stop
+  restart:
+    description: Stoppt nach einer Bestätigung; der externe Serverdienst übernimmt den Neustart.
+    usage: /restart
+    aliases: [restartserver]
+    permission: notapng-epic-server-menu.restart
   heal:
     description: Heilt einen Spieler vollständig.
     usage: /heal <Spieler>
@@ -62,6 +72,12 @@ commands:
     usage: /rank <add|remove|list|create>
     permission: notapng-epic-server-menu.rank
 permissions:
+  notapng-epic-server-menu.stop:
+    description: Erlaubt das Stoppen des Servers.
+    default: op
+  notapng-epic-server-menu.restart:
+    description: Erlaubt den Neustart des Servers.
+    default: op
   notapng-epic-server-menu.rank:
     description: Erlaubt OPs die Verwaltung von LuckPerms-Gruppen mit /rank.
     default: op

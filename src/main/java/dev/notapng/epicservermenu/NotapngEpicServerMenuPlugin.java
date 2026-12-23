@@ -21,6 +21,7 @@ import dev.notapng.epicservermenu.commands.KickCommand;
 import dev.notapng.epicservermenu.commands.MenuCommand;
 import dev.notapng.epicservermenu.commands.RankCommand;
 import dev.notapng.epicservermenu.commands.SigmaCommand;
+import dev.notapng.epicservermenu.commands.ServerControlCommand;
 import dev.notapng.epicservermenu.commands.TimePerDayAdminCommand;
 import dev.notapng.epicservermenu.commands.TimePerDayCommand;
 import dev.notapng.epicservermenu.commands.TimePerDayDebugCommand;
@@ -67,6 +68,10 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         registerCommand("boom", new BoomCommand(this, boomDamageListener));
         registerCommand("jumpscare", new JumpscareCommand(this, boomDamageListener));
         registerCommand("rank", new RankCommand(this));
+        ServerControlCommand serverControl = new ServerControlCommand(this);
+        registerCommand("stop", serverControl);
+        registerCommand("restart", serverControl);
+        Bukkit.getPluginManager().registerEvents(serverControl, this);
 
         // Umschaltbare Funktionen
         features = new FeatureManager(this);
