@@ -54,16 +54,63 @@ public class FeatureManager {
         }
     }
 
+    public boolean isMobDamageEnabled(Feature feature) {
+        synchronized (plugin.getConfig()) {
+            return plugin.getConfig().getBoolean(path(feature) + "-damage", true);
+        }
+    }
+
+    public boolean toggleMobDamage(Feature feature) {
+        synchronized (plugin.getConfig()) {
+            boolean enabled = !isMobDamageEnabled(feature);
+            plugin.getConfig().set(path(feature) + "-damage", enabled);
+            plugin.saveConfig();
+            return enabled;
+        }
+    }
+
+    public int sleepingPercentage() {
+        synchronized (plugin.getConfig()) {
+            return Math.clamp(plugin.getConfig().getInt("sleep-vote.percentage", 50), 1, 100);
+        }
+    }
+
+    public void setSleepingPercentage(int percentage) {
+        if (percentage < 1 || percentage > 100) {
+            throw new IllegalArgumentException("Sleeping percentage must be between 1 and 100");
+        }
+        synchronized (plugin.getConfig()) {
+            plugin.getConfig().set("sleep-vote.percentage", percentage);
+            plugin.saveConfig();
+        }
+        scheduleSleepVote(false);
+    }
+
+    public int cycleSleepingPercentage() {
+        int current = sleepingPercentage();
+        int next = 1;
+        for (int percentage : new int[] {1, 25, 50, 75, 100}) {
+            if (percentage > current) {
+                next = percentage;
+                break;
+            }
+        }
+        setSleepingPercentage(next);
+        return next;
+    }
+
     public void applyConfiguredGameRules() {
         Boolean keepInventory = configuredKeepInventory();
         boolean advanceTime = shouldAdvanceTime();
         for (World world : plugin.getServer().getWorlds()) {
             applyConfiguredGameRules(world, keepInventory, advanceTime);
         }
+        scheduleSleepVote(false);
     }
 
     public void applyConfiguredGameRules(World world) {
         applyConfiguredGameRules(world, configuredKeepInventory(), shouldAdvanceTime());
+        plugin.getServer().getGlobalRegionScheduler().run(plugin, task -> applySleepVote(world, false));
     }
 
     public void reconcileTimePause(Player changedPlayer, GameMode resultingGameMode) {
@@ -92,8 +139,24 @@ public class FeatureManager {
             }
             case TIME_PAUSE -> applyTimePauseState(
                     !enabled || hasOnlineSurvivalPlayer(null, null));
+            case SLEEP_VOTE -> scheduleSleepVote(true);
             default -> {
             }
+        }
+    }
+
+    private void scheduleSleepVote(boolean resetWhenDisabled) {
+        plugin.getServer().getGlobalRegionScheduler().run(plugin, task -> {
+            for (World world : plugin.getServer().getWorlds()) {
+                applySleepVote(world, resetWhenDisabled);
+            }
+        });
+    }
+
+    private void applySleepVote(World world, boolean resetWhenDisabled) {
+        boolean enabled = isEnabled(Feature.SLEEP_VOTE);
+        if (enabled || resetWhenDisabled) {
+            world.setGameRule(GameRules.PLAYERS_SLEEPING_PERCENTAGE, enabled ? sleepingPercentage() : 100);
         }
     }
 

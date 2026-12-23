@@ -130,6 +130,16 @@ public final class SigmaMenu extends MenuPage {
             lore.add(MenuItems.text("Creeper-Schaden: ", NamedTextColor.GRAY)
                     .append(MenuItems.text(damage ? "An" : "Aus", MenuItems.stateColor(damage))));
         }
+        if (feature == Feature.NO_GHAST_GRIEF || feature == Feature.NO_WITHER_GRIEF) {
+            boolean damage = features.isMobDamageEnabled(feature);
+            lore.add(MenuItems.text("Mob-Schaden: ", NamedTextColor.GRAY)
+                    .append(MenuItems.text(damage ? "An" : "Aus", MenuItems.stateColor(damage))));
+        }
+        if (feature == Feature.SLEEP_VOTE) {
+            lore.add(MenuItems.text("Schlafquote: " + features.sleepingPercentage() + " % pro Welt",
+                    NamedTextColor.YELLOW));
+            lore.add(MenuItems.text("/sigma sleep-vote <1-100>", NamedTextColor.GRAY));
+        }
         if (feature == Feature.LPC && !menus.plugin().getServer().getPluginManager().isPluginEnabled("LuckPerms")) {
             lore.add(MenuItems.text("LuckPerms fehlt; LPC bleibt inaktiv.", NamedTextColor.YELLOW));
         }
@@ -142,8 +152,12 @@ public final class SigmaMenu extends MenuPage {
     private static List<Component> hints(Feature feature) {
         List<Component> hints = new ArrayList<>();
         hints.add(MenuItems.hint("Linksklick", "Umschalten"));
-        if (feature == Feature.NO_CREEPER_GRIEF) {
+        if (feature == Feature.NO_CREEPER_GRIEF
+                || feature == Feature.NO_GHAST_GRIEF || feature == Feature.NO_WITHER_GRIEF) {
             hints.add(MenuItems.hint("Rechtsklick", "Schaden umschalten"));
+        }
+        if (feature == Feature.SLEEP_VOTE) {
+            hints.add(MenuItems.hint("Rechtsklick", "Schlafquote wechseln"));
         }
         return hints;
     }
@@ -171,6 +185,20 @@ public final class SigmaMenu extends MenuPage {
             return;
         }
 
+        if (feature == Feature.SLEEP_VOTE && click.isRightClick()) {
+            features.cycleSleepingPercentage();
+            render();
+            menus.sounds().click(viewer);
+            return;
+        }
+        if ((feature == Feature.NO_GHAST_GRIEF || feature == Feature.NO_WITHER_GRIEF) && click.isRightClick()) {
+            boolean damage = features.toggleMobDamage(feature);
+            render();
+            menus.sounds().toggle(viewer, damage);
+            message("mob-damage", "&7%feature%-Schaden ist jetzt %state%&7.",
+                    Map.of("feature", feature.displayName(), "state", damage ? "&aan" : "&caus"));
+            return;
+        }
 
         boolean enabled = features.toggle(feature);
         render();

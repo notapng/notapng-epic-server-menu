@@ -41,6 +41,17 @@ features:
   first-join-recipes: false
   trial-omen: true
   lpc: true
+  no-phantoms: false
+  sleep-vote: false
+  no-ghast-grief: false
+  no-ghast-grief-damage: true
+  no-wither-grief: false
+  no-wither-grief-damage: true
+
+# Anteil der Spieler derselben Welt ohne Zuschauer, der schlafen muss (1-100).
+# Rechtsklick auf SleepVote: 1 / 25 / 50 / 75 / 100; per /sigma sleep-vote <Wert> frei einstellbar.
+sleep-vote:
+  percentage: 50
 
 # Vanilla-Inventarmenüs mit Tabs für Optionen, Profil, Server und Spieler.
 menu:

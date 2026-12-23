@@ -84,6 +84,17 @@ public class SigmaCommand implements TabExecutor {
             return true;
         }
 
+        if (feature == Feature.SLEEP_VOTE && args[1].matches("[0-9]+")) {
+            try {
+                features.setSleepingPercentage(Integer.parseInt(args[1]));
+                sender.sendMessage(Component.text(
+                        "Schlafquote: " + features.sleepingPercentage() + " % pro Welt.", NamedTextColor.GREEN));
+            } catch (IllegalArgumentException exception) {
+                sender.sendMessage(Component.text("Die Schlafquote muss zwischen 1 und 100 liegen.", NamedTextColor.RED));
+            }
+            return true;
+        }
+
         Boolean enabled = parseEnabled(args[1]);
         if (enabled == null) {
             return false;
@@ -116,6 +127,9 @@ public class SigmaCommand implements TabExecutor {
         } else if (args.length == 2) {
             options.add("on");
             options.add("off");
+            if (Feature.byId(args[0]) == Feature.SLEEP_VOTE) {
+                options.addAll(List.of("1", "25", "50", "75", "100"));
+            }
         }
         String prefix = args.length == 0 ? "" : args[args.length - 1].toLowerCase(Locale.ROOT);
         options.removeIf(option -> !option.startsWith(prefix));

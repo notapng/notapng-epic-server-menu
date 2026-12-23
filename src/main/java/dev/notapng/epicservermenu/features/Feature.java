@@ -22,7 +22,15 @@ public enum Feature {
     TRIAL_OMEN("trial-omen", "Trial Omen", Material.OMINOUS_BOTTLE,
             "Verleiht in natürlichen Prüfkammern automatisch Trial Omen I."),
     LPC("lpc", "LPC", Material.WRITABLE_BOOK,
-            "LuckPerms-Chatformatierung, Chatmoderation und LPC-Nachrichten ein- oder ausschalten.");
+            "LuckPerms-Chatformatierung, Chatmoderation und LPC-Nachrichten ein- oder ausschalten."),
+    NO_PHANTOMS("no-phantoms", "NoPhantoms", Material.PHANTOM_MEMBRANE,
+            "Verhindert das Spawnen von Phantomen in allen Welten.", true, false),
+    SLEEP_VOTE("sleep-vote", "SleepVote", Material.RED_BED,
+            "Eine einstellbare Quote der Spieler derselben Welt muss schlafen.", true, false),
+    NO_GHAST_GRIEF("no-ghast-grief", "NoGhastGrief", Material.GHAST_SPAWN_EGG,
+            "Ghast-Feuerbälle zerstören keine Blöcke und legen kein Feuer.", true, false),
+    NO_WITHER_GRIEF("no-wither-grief", "NoWitherGrief", Material.WITHER_SKELETON_SKULL,
+            "Wither und Wither-Schädel zerstören keine Blöcke.", true, false);
 
     private final String id;
     private final String displayName;

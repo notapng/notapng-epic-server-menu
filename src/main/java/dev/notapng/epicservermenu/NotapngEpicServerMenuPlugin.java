@@ -35,6 +35,7 @@ import dev.notapng.epicservermenu.listeners.BoomDamageListener;
 import dev.notapng.epicservermenu.listeners.ChestPunchListener;
 import dev.notapng.epicservermenu.listeners.CreeperExplosionListener;
 import dev.notapng.epicservermenu.listeners.EndermanGriefListener;
+import dev.notapng.epicservermenu.listeners.MobProtectionListener;
 import dev.notapng.epicservermenu.listeners.PlayerJoinListener;
 import dev.notapng.epicservermenu.listeners.TimePauseListener;
 import dev.notapng.epicservermenu.listeners.WorldGameRuleListener;
@@ -91,6 +92,7 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(chestPunchListener, this);
         Bukkit.getPluginManager().registerEvents(new CreeperExplosionListener(features), this);
         Bukkit.getPluginManager().registerEvents(new EndermanGriefListener(features), this);
+        Bukkit.getPluginManager().registerEvents(new MobProtectionListener(features), this);
         Bukkit.getPluginManager().registerEvents(new TimePauseListener(features), this);
         Bukkit.getPluginManager().registerEvents(new WorldGameRuleListener(features), this);
         Bukkit.getPluginManager().registerEvents(new TimePerDayListener(timePerDayManager), this);
@@ -161,7 +163,6 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
                     "Could not migrate plugin data from " + legacyDataFolder + " to " + dataFolder, exception);
         }
     }
-
 
     private void registerCommand(String name, CommandExecutor executor) {
         PluginCommand command = getCommand(name);

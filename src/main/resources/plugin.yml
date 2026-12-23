@@ -33,7 +33,7 @@ commands:
     permission: notapng-epic-server-menu.mod
   sigma:
     description: Öffnet für berechtigte Spieler das Servermenü, sonst das persönliche Menü.
-    usage: /sigma [Funktion] [on|off]
+    usage: /sigma [Funktion] [on|off|Schlafquote 1-100]
   menu:
     description: Öffnet dein persönliches Einstellungsmenü.
     usage: /menu
