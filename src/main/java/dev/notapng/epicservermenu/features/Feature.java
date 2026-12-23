@@ -13,7 +13,7 @@ public enum Feature {
     KEEP_INVENTORY("keep-inventory", "KeepInventory", Material.TOTEM_OF_UNDYING,
             "Spieler behalten nach dem Tod ihr Inventar und ihre Erfahrung.", true, false),
     TIME_PAUSE("time-pause", "TimePause", Material.CLOCK,
-            "Pausiert die Spielzeit, solange kein Spieler im Survival-Modus online ist."),
+            "Pausiert die Spielzeit, solange kein Spieler im Survival-Modus online ist.", true, false),
     TIME_PER_DAY("time-per-day", "TimePerDay", Material.RECOVERY_COMPASS,
             "Begrenzt die tägliche Spielzeit und verwaltet Whitelist, Warnungen, Levels und Kits.",
             true, false),

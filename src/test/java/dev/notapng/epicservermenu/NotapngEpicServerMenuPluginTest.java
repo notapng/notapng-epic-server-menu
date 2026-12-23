@@ -526,6 +526,7 @@ class NotapngEpicServerMenuPluginTest {
 
     @Test
     void timePauseTracksSurvivalPlayersAndWorldLoads() {
+        plugin.getConfig().set("features.time-pause", true);
         WorldMock firstWorld = new WorldMock(new WorldCreator("time-pause-first"));
         firstWorld.setGameRule(GameRules.ADVANCE_TIME, true);
         server.addWorld(firstWorld);
@@ -539,7 +540,8 @@ class NotapngEpicServerMenuPluginTest {
         assertFalse(firstWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
 
         PlayerGameModeChangeEvent cancelledChange =
-                new PlayerGameModeChangeEvent(creative, GameMode.SURVIVAL);
+                new PlayerGameModeChangeEvent(creative, GameMode.SURVIVAL,
+                        PlayerGameModeChangeEvent.Cause.COMMAND, null);
         cancelledChange.setCancelled(true);
         server.getPluginManager().callEvent(cancelledChange);
         assertFalse(firstWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
@@ -563,13 +565,14 @@ class NotapngEpicServerMenuPluginTest {
         assertTrue(secondWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
 
         server.getPluginManager().callEvent(
-                new PlayerQuitEvent(survivor, Component.empty()));
+                new PlayerQuitEvent(survivor, Component.empty(), PlayerQuitEvent.QuitReason.DISCONNECTED));
         assertFalse(firstWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
         assertFalse(secondWorld.getGameRuleValue(GameRules.ADVANCE_TIME));
     }
 
     @Test
     void timePauseCanBeToggledFromCommandAndMenu() {
+        plugin.getConfig().set("features.time-pause", true);
         PlayerMock admin = server.addPlayer("Admin");
         admin.setGameMode(GameMode.CREATIVE);
         admin.setOp(true);

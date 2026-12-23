@@ -47,6 +47,19 @@ class WorldFeaturesAndMenusTest {
 
 
     @Test
+    void timePauseDefaultsOffButAnExplicitExistingSettingIsPreserved() {
+        FeatureManager features = new FeatureManager(plugin);
+        WorldMock world = server.addSimpleWorld("time-default");
+        assertFalse(features.isEnabled(Feature.TIME_PAUSE));
+        features.applyConfiguredGameRules(world);
+        assertTrue(world.getGameRuleValue(GameRules.ADVANCE_TIME));
+        plugin.getConfig().set("features.time-pause", null);
+        assertFalse(features.isEnabled(Feature.TIME_PAUSE));
+        plugin.getConfig().set("features.time-pause", true);
+        assertTrue(features.isEnabled(Feature.TIME_PAUSE));
+    }
+
+    @Test
     void vanillaMenusKeepAllTabsAndExposeEveryFeatureWithoutOverlappingSlots() {
         MockBukkit.createMockPlugin("Nexo");
         plugin.getConfig().set("menu.nexo.textures", true);
