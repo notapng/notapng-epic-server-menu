@@ -65,9 +65,11 @@ public final class LPC {
         }
         try {
             YamlConfiguration config = loadConfig(host);
-            if (!config.getBoolean("enabled", true)) {
-                host.getLogger().info("Integriertes LPC ist in lpc.yml deaktiviert.");
-                return;
+            synchronized (host.getConfig()) {
+                if (!host.getConfig().contains("features.lpc", true)) {
+                    host.getConfig().set("features.lpc", config.getBoolean("enabled", true));
+                    host.saveConfig();
+                }
             }
             LPC lpc = new LPC(host, luckPerms, config);
             ItemPlaceholder items = new ItemPlaceholder();
@@ -119,6 +121,12 @@ public final class LPC {
 
     public boolean isDisabledWorld(String worldName) {
         return config.getStringList("disabled-worlds").stream().anyMatch(worldName::equalsIgnoreCase);
+    }
+
+    public boolean isEnabled() {
+        synchronized (host.getConfig()) {
+            return host.getConfig().getBoolean("features.lpc", true);
+        }
     }
 
     public void maybeItemPlaceholderHint(Player player, String message) {

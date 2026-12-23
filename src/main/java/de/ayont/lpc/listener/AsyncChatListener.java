@@ -31,6 +31,9 @@ public class AsyncChatListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onChat(AsyncChatEvent event) {
+        if (!plugin.isEnabled()) {
+            return;
+        }
         Player player = event.getPlayer();
         if (plugin.isDisabledWorld(player.getWorld().getName())) {
             return;

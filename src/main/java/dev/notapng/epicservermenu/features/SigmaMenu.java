@@ -130,6 +130,9 @@ public final class SigmaMenu extends MenuPage {
             lore.add(MenuItems.text("Creeper-Schaden: ", NamedTextColor.GRAY)
                     .append(MenuItems.text(damage ? "An" : "Aus", MenuItems.stateColor(damage))));
         }
+        if (feature == Feature.LPC && !menus.plugin().getServer().getPluginManager().isPluginEnabled("LuckPerms")) {
+            lore.add(MenuItems.text("LuckPerms fehlt; LPC bleibt inaktiv.", NamedTextColor.YELLOW));
+        }
         lore.add(Component.empty());
         lore.addAll(hints(feature));
         return MenuItems.item(feature.icon(),

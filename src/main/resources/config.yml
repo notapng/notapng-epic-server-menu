@@ -40,6 +40,7 @@ features:
   time-per-day: false
   first-join-recipes: false
   trial-omen: true
+  lpc: true
 
 # Vanilla-Inventarmenüs mit Tabs für Optionen, Profil, Server und Spieler.
 menu:

@@ -29,7 +29,7 @@ public class ConnectionListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onJoin(PlayerJoinEvent event) {
-        if (!plugin.getConfig().getBoolean("join-messages.enabled", false)) {
+        if (!plugin.isEnabled() || !plugin.getConfig().getBoolean("join-messages.enabled", false)) {
             return;
         }
         Player player = event.getPlayer();
@@ -44,7 +44,7 @@ public class ConnectionListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        if (!plugin.getConfig().getBoolean("quit-messages.enabled", false)) {
+        if (!plugin.isEnabled() || !plugin.getConfig().getBoolean("quit-messages.enabled", false)) {
             return;
         }
         event.quitMessage(renderOrNull(event.getPlayer(), plugin.getConfig().getString("quit-messages.format", "")));
@@ -52,7 +52,7 @@ public class ConnectionListener implements Listener {
 
     @EventHandler
     public void onDeath(PlayerDeathEvent event) {
-        if (!plugin.getConfig().getBoolean("death-messages.enabled", false)) {
+        if (!plugin.isEnabled() || !plugin.getConfig().getBoolean("death-messages.enabled", false)) {
             return;
         }
         Player player = event.getEntity();

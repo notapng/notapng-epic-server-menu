@@ -69,6 +69,10 @@ public class LPCCommand implements CommandExecutor, TabCompleter {
     }
 
     private void handleMute(CommandSender sender, String[] args) {
+        if (!plugin.isEnabled()) {
+            plugin.send(sender, mini("<red>LPC ist deaktiviert."));
+            return;
+        }
         if (!sender.hasPermission("lpc.mute")) {
             plugin.send(sender, mini("<red>You don't have permission to do that."));
             return;
@@ -99,6 +103,10 @@ public class LPCCommand implements CommandExecutor, TabCompleter {
     }
 
     private void handleUnmute(CommandSender sender, String[] args) {
+        if (!plugin.isEnabled()) {
+            plugin.send(sender, mini("<red>LPC ist deaktiviert."));
+            return;
+        }
         if (!sender.hasPermission("lpc.mute")) {
             plugin.send(sender, mini("<red>You don't have permission to do that."));
             return;

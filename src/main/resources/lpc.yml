@@ -21,6 +21,8 @@
 #
 # NOTE: Prefixes, suffixes and colors must use MiniMessage, not legacy (&a / §b) codes.
 # PlaceholderAPI placeholders (%...%) are supported inside formats when PlaceholderAPI is installed.
+# Ein/Aus: features.lpc in config.yml oder /sigma lpc on|off (sofort wirksam).
+# Ein alter enabled-Wert wird beim ersten Upgrade nach features.lpc übernommen.
 
 # Main chat format.
 chat-format: "{prefix}{name}<dark_gray> »<reset> {message}"

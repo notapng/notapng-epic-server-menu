@@ -20,7 +20,9 @@ public enum Feature {
     FIRST_JOIN_RECIPES("first-join-recipes", "Alle Rezepte beim ersten Beitritt", Material.KNOWLEDGE_BOOK,
             "Gibt neuen Spielern beim ersten Beitritt alle Rezepte.", false, false),
     TRIAL_OMEN("trial-omen", "Trial Omen", Material.OMINOUS_BOTTLE,
-            "Verleiht in natürlichen Prüfkammern automatisch Trial Omen I.");
+            "Verleiht in natürlichen Prüfkammern automatisch Trial Omen I."),
+    LPC("lpc", "LPC", Material.WRITABLE_BOOK,
+            "LuckPerms-Chatformatierung, Chatmoderation und LPC-Nachrichten ein- oder ausschalten.");
 
     private final String id;
     private final String displayName;
