@@ -17,6 +17,15 @@ commands:
     usage: /restart
     aliases: [restartserver]
     permission: notapng-epic-server-menu.restart
+  lobby:
+    description: Verbindet dich über Velocity mit dem Server lobby.
+    usage: /lobby
+    aliases: [spawn]
+    permission: notapng-epic-server-menu.lobby
+  ec:
+    description: Öffnet deine Enderchest nach der ersten Nutzung einer echten Enderchest.
+    usage: /ec
+    permission: notapng-epic-server-menu.enderchest
   heal:
     description: Heilt einen Spieler vollständig.
     usage: /heal <Spieler>
@@ -78,6 +87,12 @@ permissions:
   notapng-epic-server-menu.restart:
     description: Erlaubt den Neustart des Servers.
     default: op
+  notapng-epic-server-menu.lobby:
+    description: Erlaubt /lobby und /spawn.
+    default: true
+  notapng-epic-server-menu.enderchest:
+    description: Erlaubt /ec nach der ersten echten Enderchest-Nutzung.
+    default: true
   notapng-epic-server-menu.rank:
     description: Erlaubt OPs die Verwaltung von LuckPerms-Gruppen mit /rank.
     default: op
