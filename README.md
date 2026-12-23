@@ -12,6 +12,10 @@ Ein Plugin für **Paper 26.3 und Folia 26.3**. Entwickelt für **Java 25**.
 | `/boom <Spieler>` | Erzeugt beim Spieler eine Explosion, die keine Blöcke zerstört, aber Schaden verursacht. |
 | `/jumpscare <Spieler>` | Spielt beim Spieler einen Explosions-Effekt ab, ohne eine echte Explosion auszulösen oder Schaden und Blockschaden zu verursachen. |
 | `/kick <Spieler> <Grund>` | Entfernt einen Spieler mit Begründung vom Server. |
+| `/stop`, `/stopserver` | Öffnet eine schlichte Ja/Nein-Bestätigung zum Stoppen des Servers. |
+| `/restart`, `/restartserver` | Öffnet dieselbe Bestätigung und stoppt ebenfalls den Server; der externe Serverdienst übernimmt den Wiederanlauf. |
+| `/lobby`, `/spawn` | Verbindet dich über Velocity mit dem Server `lobby`, entsprechend `/server lobby`. |
+| `/ec` | Öffnet deine echte Enderchest, sobald du mindestens einmal eine Enderchest als Block geöffnet hast. |
 | `/menu` | Öffnet das Spielermenü mit den Tabs Optionen (ChestPunch, ChestPunch-Sound, TPS-Anzeige), Profil, Server und Spieler. |
 | `/lpc <help\|version\|reload\|mute\|unmute>` | Verwaltet den integrierten LuckPerms-Chatformatter. |
 | `/rank <add\|remove\|list\|create>` | Verwaltet LuckPerms-Gruppen als OP oder über die Serverkonsole. |
@@ -21,9 +25,28 @@ Ein Plugin für **Paper 26.3 und Folia 26.3**. Entwickelt für **Java 25**.
 
 Die Moderator-Befehle benötigen die Berechtigung `notapng-epic-server-menu.mod`, die standardmäßig Operatoren vorbehalten ist. `/menu` ist für alle Spieler verfügbar. Bei den Moderator-Befehlen ist der Spielername verpflichtend; sie können auch über die Serverkonsole ausgeführt werden.
 
+### Server-Stop, Lobby und Enderchest
+
+- Stop und Restart benötigen separat `notapng-epic-server-menu.stop` bzw.
+  `notapng-epic-server-menu.restart` (standardmäßig OP). Spieler bestätigen mit einem grünen
+  Ja-Button oder brechen mit einem roten Nein-Button ab. Schließen bricht ebenfalls ab.
+  Es gibt keine Texturen oder zusätzliche Gestaltung. Die Berechtigung wird bei der Bestätigung erneut geprüft.
+- **Alle vier Befehle stoppen nur den Server.** Das Plugin startet keinen Prozess und verwendet
+  keine native Restart-Funktion. Den Wiederanlauf übernimmt dein externer Serverdienst.
+  Serverkonsole/RCON benötigen keine GUI. Auch die eingebauten Varianten wie `/minecraft:stop`
+  und `/bukkit:restart` werden für Spieler durch die Bestätigung geschützt.
+- `/lobby` und `/spawn` benötigen `notapng-epic-server-menu.lobby` (standardmäßig alle).
+  In Velocity muss `lobby` unter `[servers]` eingerichtet und
+  `bungee-plugin-message-channel = true` unter `[advanced]` aktiviert sein.
+  Das Plugin sendet eine `Connect`-Nachricht, statt den nur am Proxy vorhandenen `/server`-Befehl lokal auszuführen.
+- `/ec` benötigt `notapng-epic-server-menu.enderchest` (standardmäßig alle).
+  Die persistente Minecraft-Statistik `ENDERCHEST_OPENED` berücksichtigt auch echte Öffnungen
+  vor der Plugin-Installation. Nach Freischaltung über `/ec` wird der Zustand zusätzlich in
+  den Spielerdaten gespeichert. Das Inventar ist dieselbe Enderchest, keine getrennte Kopie.
+
 ## Umschaltbare Funktionen (`/sigma`)
 
-`/sigma` öffnet für Spieler mit der Berechtigung `notapng-epic-server-menu.sigma` (standardmäßig Operatoren) das Servermenü. Spieler ohne diese Berechtigung gelangen in ihr persönliches Menü wie mit `/menu`; serverweite Einstellungen können sie nicht über `/sigma <Funktion> [on|off]` ändern. Im Servermenü lassen sich Funktionen per Linksklick aktivieren oder deaktivieren. Bei `NoCreeperGrief` schaltet ein Rechtsklick zusätzlich den Creeper-Schaden um. Berechtigte Spieler können die Funktionen auch direkt per Befehl umschalten; über die Konsole geht das ebenfalls. Ohne `on`/`off` wird umgeschaltet. Die Zustände werden unter `features` in der `config.yml` gespeichert. `keep-inventory` ist standardmäßig deaktiviert; `time-pause` ist standardmäßig aktiviert.
+`/sigma` öffnet für Spieler mit der Berechtigung `notapng-epic-server-menu.sigma` (standardmäßig Operatoren) das Servermenü. Spieler ohne diese Berechtigung gelangen in ihr persönliches Menü wie mit `/menu`; serverweite Einstellungen können sie nicht über `/sigma <Funktion> [on|off]` ändern. Im Servermenü lassen sich Funktionen per Linksklick aktivieren oder deaktivieren. Bei `NoCreeperGrief`, `NoGhastGrief` und `NoWitherGrief` schaltet ein Rechtsklick zusätzlich den jeweiligen Mob-Schaden um. Berechtigte Spieler können die Funktionen auch direkt per Befehl umschalten; über die Konsole geht das ebenfalls. Ohne `on`/`off` wird umgeschaltet. Die Zustände werden unter `features` in der `config.yml` gespeichert. `keep-inventory` und `time-pause` sind standardmäßig deaktiviert. Bereits ausdrücklich gespeicherte Einstellungen bleiben beim Update erhalten.
 
 | Funktion | ID | Beschreibung |
 | --- | --- | --- |
@@ -34,10 +57,23 @@ Die Moderator-Befehle benötigen die Berechtigung `notapng-epic-server-menu.mod`
 | TimePause | `time-pause` | Schaltet das Minecraft-Gamerule `advance_time` aus, solange kein Spieler im Survival-Modus online ist. Beim Beitritt oder Wechsel in den Survival-Modus läuft die Spielzeit weiter; später geladene Welten übernehmen den aktuellen Zustand. |
 | TimePerDay | `time-per-day` | Begrenzt die Spielzeit jedes Spielers pro Tag, warnt vor Ablauf und kickt nicht-whitelistete Spieler am Limit. Limits, Whitelist, Progressionslevel und tägliche Kits werden persistent gespeichert. Standardmäßig deaktiviert. |
 | Trial Omen | `trial-omen` | Verleiht in natürlich generierten Prüfkammern automatisch Trial Omen I, damit Prüfungs-Spawner unheilvoll werden können. Beim Verlassen endet nur der automatisch verliehene Effekt. Standardmäßig aktiviert. |
+| LPC | `lpc` | Schaltet den integrierten Chatformatter samt Moderation und LPC-Nachrichten sofort ein/aus. Standardmäßig an; LuckPerms bleibt Voraussetzung. |
+| NoPhantoms | `no-phantoms` | Verhindert neue Phantom-Spawns in allen geladenen und später geladenen Welten. Vorhandene Phantome werden nicht entfernt. Standardmäßig aus. |
+| SleepVote | `sleep-vote` | Überspringt die Nacht, sobald der eingestellte Anteil der Spieler derselben Welt schläft; Zuschauer zählen nicht. Standardmäßig aus, voreingestellte Quote 50 %. |
+| NoGhastGrief | `no-ghast-grief` | Ghast-Feuerbälle, auch zurückgeschlagene, zerstören keine Blöcke und legen kein Feuer. Schaden separat einstellbar. Standardmäßig aus. |
+| NoWitherGrief | `no-wither-grief` | Verhindert Blockzerstörung durch Wither und Wither-Schädel. Schaden separat einstellbar. Standardmäßig aus. |
+
+Bei SleepVote wechselt ein Rechtsklick die Quote zwischen 1, 25, 50, 75 und 100 %.
+Mit `/sigma sleep-vote <1-100>` lässt sich jeder ganzzahlige Prozentwert einstellen;
+der Befehl ändert nur die Quote, eingeschaltet wird mit `/sigma sleep-vote on`.
+Die Quote steht unter `sleep-vote.percentage` und wird über
+`GameRules.PLAYERS_SLEEPING_PERCENTAGE` angewendet. Spieler anderer Welten blockieren
+die Nacht nicht. Beim Ausschalten wird die normale Quote von 100 % wiederhergestellt;
+solange das Feature nie aktiviert wurde, bleiben vorhandene Weltquoten unangetastet.
 
 Im persönlichen `/menu` schaltet ein Linksklick auf die TPS-Anzeige den ausgewählten Ausgabemodus ein oder aus. Ein Rechtsklick wechselt zwischen Tablist, Actionbar und Bossbar. Angezeigt werden TPS und MSPT; Actionbar und Bossbar zeigen zusätzlich den Ping. Die Auswahl wird pro Spieler gespeichert.
 
-### Menü-Design und Nexo-Texturen
+### Vanilla-Inventarmenüs
 
 Alle Menüs teilen sich eine Tab-Leiste in der obersten Reihe:
 
@@ -50,13 +86,12 @@ Alle Menüs teilen sich eine Tab-Leiste in der obersten Reihe:
 
 Tabs ohne Berechtigung werden gesperrt angezeigt. Rechts oben schließt das X das Menü. Profil und Servermenü aktualisieren sich jede Sekunde. Klicks spielen Sounds ab (`menu.sounds`).
 
-Ohne Nexo nutzen die Menüs ein Design aus Glasscheiben. Ist [Nexo](https://nexomc.com) installiert, legt das Plugin beim Start folgende Dateien an:
-
-- `plugins/Nexo/glyphs/notapng-epic-server-menu.yml`
-- Menü-Hintergründe unter `plugins/Nexo/pack/assets/notapng/textures/gui/`
-- Item-Modelle für Schalter, Pfeile und Fortschrittsbalken unter `plugins/Nexo/pack/assets/notapng/items/gui/`, `models/gui/icons/` und `textures/item/gui/`
-
-Nach der ersten Installation oder einem Update meldet die Konsole, dass `/nexo reload all` nötig ist. Danach erscheinen die Menüs im smaragdgrünen Vollbild-Design mit Kacheln und Beschriftungen; Spieler brauchen dafür das Nexo-Ressourcenpaket. `menu.nexo.textures: false` schaltet die Texturen ab. Mit `menu.nexo.install-assets: false` überschreibt das Plugin die Dateien nicht mehr, sodass du eigene Texturen unter denselben Pfaden ablegen kannst.
+Alle Menüs verwenden normale Minecraft-Items und Glasscheiben, auch wenn Nexo installiert ist.
+Optionen, Profil, Server, Spielerliste und Spieleraktionen bleiben erhalten.
+Das Servermenü zeigt bis zu 14 Funktionen mit einem Status-Lämpchen unter jedem Icon.
+Alte `menu.nexo.*`-Einstellungen werden nicht mehr verwendet; Menü-Assets werden weder
+installiert noch aktualisiert. Bereits vorhandene Nexo-Dateien werden nicht gelöscht.
+Nexo-Rangabzeichen bleiben unabhängig davon unterstützt.
 
 ## LPC-Chatformatierung
 
@@ -73,7 +108,12 @@ Entferne die separate LPC-JAR beim Umstieg, damit nicht zwei Formatter parallel 
 - Moderation und eigene Join-/Quit-/Todesnachrichten sind standardmäßig aus. Wenn du LPCs
   Join-Nachrichten einschaltest, ersetzen sie die öffentliche Beitrittsmeldung; die persönliche
   Begrüßung bleibt bestehen.
-- `/lpc reload` liest `lpc.yml` neu (`lpc.reload`). Für `enabled` ist ein Neustart nötig.
+- `features.lpc` in `config.yml` ist der Hauptschalter (standardmäßig `true`).
+  `/sigma lpc on|off` oder das LPC-Icon im Servermenü schaltet ohne Neustart um.
+  Ausgeschaltet verändert LPC weder Chat noch Join-/Quit-/Todesnachrichten und nimmt
+  keine neuen Mute-/Unmute-Befehle an. Ein separates LPC-Plugin wird nicht gesteuert.
+  Ein alter `enabled`-Wert aus `lpc.yml` wird übernommen, wenn `features.lpc` noch fehlt.
+- `/lpc reload` liest die Formatierungs- und Moderationseinstellungen aus `lpc.yml` neu (`lpc.reload`).
   `/lpc mute` und `/lpc unmute` benötigen `lpc.mute` und eine aktivierte Mute-Funktion.
   Über `/lpc` gesetzte Stummschaltungen gelten bis zum Neustart.
 
