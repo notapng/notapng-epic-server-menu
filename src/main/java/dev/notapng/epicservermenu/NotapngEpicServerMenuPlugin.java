@@ -40,7 +40,6 @@ import dev.notapng.epicservermenu.listeners.CreeperExplosionListener;
 import dev.notapng.epicservermenu.listeners.EndermanGriefListener;
 import dev.notapng.epicservermenu.listeners.MobProtectionListener;
 import dev.notapng.epicservermenu.listeners.PlayerJoinListener;
-import dev.notapng.epicservermenu.listeners.TimePauseListener;
 import dev.notapng.epicservermenu.listeners.WorldGameRuleListener;
 
 public class NotapngEpicServerMenuPlugin extends JavaPlugin {
@@ -103,7 +102,6 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new CreeperExplosionListener(features), this);
         Bukkit.getPluginManager().registerEvents(new EndermanGriefListener(features), this);
         Bukkit.getPluginManager().registerEvents(new MobProtectionListener(features), this);
-        Bukkit.getPluginManager().registerEvents(new TimePauseListener(features), this);
         Bukkit.getPluginManager().registerEvents(new WorldGameRuleListener(features), this);
         Bukkit.getPluginManager().registerEvents(new TimePerDayListener(timePerDayManager), this);
         TrialOmenManager trialOmen = new TrialOmenManager(this, features);
@@ -187,9 +185,6 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (features != null) {
-            features.restoreTimeAdvancement();
-        }
         if (tpsDisplayManager != null) {
             tpsDisplayManager.shutdown();
         }

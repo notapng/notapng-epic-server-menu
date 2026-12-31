@@ -45,16 +45,12 @@ class WorldFeaturesAndMenusTest {
     }
 
     @Test
-    void timePauseDefaultsOffButAnExplicitExistingSettingIsPreserved() {
-        FeatureManager features = new FeatureManager(plugin);
-        WorldMock world = server.addSimpleWorld("time-default");
-        assertFalse(features.isEnabled(Feature.TIME_PAUSE));
-        features.applyConfiguredGameRules(world);
-        assertTrue(world.getGameRuleValue(GameRules.ADVANCE_TIME));
-        plugin.getConfig().set("features.time-pause", null);
-        assertFalse(features.isEnabled(Feature.TIME_PAUSE));
-        plugin.getConfig().set("features.time-pause", true);
-        assertTrue(features.isEnabled(Feature.TIME_PAUSE));
+    void loadingWorldDoesNotChangeTimeAdvancement() {
+        WorldMock world = new WorldMock(new WorldCreator("time-advancement"));
+        world.setGameRule(GameRules.ADVANCE_TIME, false);
+        server.addWorld(world);
+        server.getPluginManager().callEvent(new WorldLoadEvent(world));
+        assertFalse(world.getGameRuleValue(GameRules.ADVANCE_TIME));
     }
 
     @Test

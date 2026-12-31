@@ -36,7 +36,6 @@ features:
   no-creeper-grief-damage: true
   no-enderman-grief: true
   keep-inventory: false
-  time-pause: false
   time-per-day: false
   first-join-recipes: false
   trial-omen: true
