@@ -88,6 +88,7 @@ class NotapngEpicServerMenuPluginTest {
 
     @Test
     void lpcDoesNotRequireLuckPermsToEnableServerMenu() {
+        assertTrue(plugin.isEnabled());
         assertTrue(plugin.getDataFolder().toPath().resolve("lpc.yml").toFile().isFile());
         var console = server.getConsoleSender();
         assertTrue(server.dispatchCommand(console, "lpc version"));

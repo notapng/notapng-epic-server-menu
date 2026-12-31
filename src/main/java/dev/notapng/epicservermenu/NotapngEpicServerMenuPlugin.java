@@ -5,11 +5,18 @@ import dev.notapng.epicservermenu.features.MenuService;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.logging.Level;
 import java.util.logging.Logger;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
+import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.command.TabCompleter;
+import org.bukkit.command.TabExecutor;
 import org.bukkit.plugin.java.JavaPlugin;
 import dev.notapng.epicservermenu.commands.BoomCommand;
 import dev.notapng.epicservermenu.commands.ChestPunchCommand;
@@ -45,6 +52,10 @@ import dev.notapng.epicservermenu.listeners.WorldGameRuleListener;
 public class NotapngEpicServerMenuPlugin extends JavaPlugin {
 
     private static final String LEGACY_DATA_FOLDER = "AllInOnePlugin";
+    private static final Component RANK_UNAVAILABLE = Component.text(
+            "LuckPerms ist nicht aktiv oder seine API ist nicht verfügbar.", NamedTextColor.RED);
+    private static final Component LPC_UNAVAILABLE =
+            Component.text("LPC ist nicht aktiv. Pruefe LuckPerms, lpc.yml und das Serverlog.");
 
     private volatile String availableUpdateVersion;
     private FeatureManager features;
@@ -68,7 +79,7 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         BoomDamageListener boomDamageListener = new BoomDamageListener();
         registerCommand("boom", new BoomCommand(this, boomDamageListener));
         registerCommand("jumpscare", new JumpscareCommand(this, boomDamageListener));
-        registerCommand("rank", new RankCommand(this));
+        registerRankCommand();
         registerCommand("ec", new EnderChestCommand(this));
         getServer().getMessenger().registerOutgoingPluginChannel(this, LobbyCommand.CHANNEL);
         registerCommand("lobby", new LobbyCommand(this));
@@ -95,7 +106,7 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
         // Event-Listener registrieren
         Bukkit.getPluginManager().registerEvents(new PlayerJoinListener(this, features), this);
         Bukkit.getPluginManager().registerEvents(new BlockBreakListener(), this);
-        LPC.register(this);
+        registerLpc();
         Bukkit.getPluginManager().registerEvents(new MenuListener(), this);
         Bukkit.getPluginManager().registerEvents(tpsDisplayManager, this);
         Bukkit.getPluginManager().registerEvents(chestPunchListener, this);
@@ -142,6 +153,54 @@ public class NotapngEpicServerMenuPlugin extends JavaPlugin {
 
     void setAvailableUpdateVersion(String version) {
         availableUpdateVersion = version;
+    }
+
+    private void registerRankCommand() {
+        if (!getServer().getPluginManager().isPluginEnabled("LuckPerms")) {
+            registerUnavailableCommand("rank", RANK_UNAVAILABLE);
+            return;
+        }
+        try {
+            registerCommand("rank", new RankCommand(this));
+        } catch (LinkageError failure) {
+            getLogger().log(Level.WARNING, "LuckPerms-API konnte nicht geladen werden; /rank bleibt deaktiviert.",
+                    failure);
+            registerUnavailableCommand("rank", RANK_UNAVAILABLE);
+        }
+    }
+
+    private void registerLpc() {
+        Path configFile = getDataFolder().toPath().resolve("lpc.yml");
+        if (!Files.exists(configFile)) {
+            saveResource("lpc.yml", false);
+        }
+        if (!getServer().getPluginManager().isPluginEnabled("LuckPerms")) {
+            getLogger().info("Integriertes LPC bleibt aus: LuckPerms ist nicht installiert oder nicht aktiv.");
+            registerUnavailableCommand("lpc", LPC_UNAVAILABLE);
+            return;
+        }
+        try {
+            LPC.register(this);
+        } catch (LinkageError failure) {
+            getLogger().log(Level.WARNING,
+                    "LuckPerms-API konnte nicht geladen werden; integriertes LPC bleibt deaktiviert.", failure);
+            registerUnavailableCommand("lpc", LPC_UNAVAILABLE);
+        }
+    }
+
+    private void registerUnavailableCommand(String name, Component message) {
+        registerCommand(name, new TabExecutor() {
+            @Override
+            public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+                sender.sendMessage(message);
+                return true;
+            }
+
+            @Override
+            public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+                return List.of();
+            }
+        });
     }
 
     static void migrateLegacyDataFolder(Path dataFolder, Logger logger) {
